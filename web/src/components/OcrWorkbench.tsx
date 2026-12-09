@@ -19,9 +19,11 @@ import type { FixtureReplayBundle } from "../data/fixtures";
 import { ReceiptSvgOverlay } from "./ReceiptSvgOverlay";
 import { ProvenancePanel } from "./ProvenancePanel";
 import { OcrChartsRow } from "./OcrChartsRow";
+import { OspGen1Explainer } from "./OspGen1Explainer";
 
 interface OcrWorkbenchProps {
   bundle: FixtureReplayBundle;
+  liveBundle: FixtureReplayBundle;
   selectedCaseId: string;
   onSelectCase: (caseId: string) => void;
   onOpenPlayground: () => void;
@@ -157,6 +159,7 @@ function KpiStrip({
 
 export function OcrWorkbench({
   bundle,
+  liveBundle,
   selectedCaseId,
   onSelectCase,
   onOpenPlayground,
@@ -180,6 +183,9 @@ export function OcrWorkbench({
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Row 0: How osp-gen1 is used & Measured Performance Strip */}
+      <OspGen1Explainer liveBundle={liveBundle} />
+
       {/* Row 1: KPI Strip */}
       <KpiStrip
         summary={bundle.summary}

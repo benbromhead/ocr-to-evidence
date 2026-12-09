@@ -4,18 +4,29 @@ A zero-runtime-dependency Python verifier and interactive static web workbench s
 
 **Live Static Demo:** <https://benbromhead.github.io/ocr-to-evidence/> — interactive receipt overlay and normalization playground featuring the archived live `osp-gen1` run with a toggle to the offline synthetic fixture replay (no backend or browser API calls).
 
-## Live `osp-gen1` Run (2026-12-09)
+## How `osp-gen1` is used
 
-Measured results from `python -m demo ocr-boundary --mode live --max-calls 12` against Lanius `osp-gen1` with `return_evidence=true` (full capture in [`examples/live_osp_gen1_output.txt`](examples/live_osp_gen1_output.txt), [`examples/live_osp_gen1_report.json`](examples/live_osp_gen1_report.json), and [`examples/live_osp_gen1_overlay.html`](examples/live_osp_gen1_overlay.html)):
+`ocr-to-evidence` places `osp-gen1` directly after deterministic OCR text normalization and before bounding-box projection so every citation stays auditable across OCR quirks:
 
-| Metric | Live `osp-gen1` Result |
+1. **Input (normalized OCR text):** Raw OCR blocks are normalized deterministically—expanding ligatures (`ﬁ` → `fi`), joining line-wrapped hyphens (`Sub-\ntotal` → `Subtotal`), and inserting `[PAGE 1]` markers—while keeping a character-level map back to each original OCR block.
+2. **Extraction (`osp-gen1`):** Each question and the normalized text are sent to `POST /v1/extract` (`model=osp-gen1`, `return_evidence=true`). `osp-gen1` returns exact character offsets (`[start, end)`) for verbatim answer and supporting evidence spans, or explicitly abstains when the requested field is missing.
+3. **Verified bounding-box mapping:** Every returned span is verified against the normalized text's SHA-256 digest and exact code-point slice, translated back to OCR bounding boxes labeled `exact`, `approximate`, or `unmapped` (never inventing geometry when `bbox: null`), and scored separately against OCR text and the gold human transcript.
+
+## Measured `osp-gen1` performance (2026-12-09)
+
+Measured results from `python -m demo ocr-boundary --mode live --max-calls 12` against Lanius `osp-gen1`, directly backed by [`examples/live_osp_gen1_report.json`](examples/live_osp_gen1_report.json), [`examples/live_osp_gen1_output.txt`](examples/live_osp_gen1_output.txt), and [`examples/live_osp_gen1_overlay.html`](examples/live_osp_gen1_overlay.html):
+
+| Metric | Measured Live `osp-gen1` Result |
 | --- | --- |
-| Overall passed (gold transcript) | **8/9** (identity valid 9/9, rejected 0) |
-| Valid normalized slices | **8/8** (0 wrong-field citations) |
-| OCR-text vs. Gold recall | OCR-text **8/8** · Gold transcript **7/8** (`case-04` upstream OCR typo `$435.00` vs `$485.00` remains visibly flagged) |
-| OCR box translation | `exact=5`, `approximate=2` (`case-02` ligature + `case-03` dehyphenated `Subtotal: $420.00`), `unmapped=1` (`0` boxes invented) |
-| Unanswerable abstention | **1/1** (`case-08`) |
-| Measured billing | **1,220** input tokens · **$0.000037** (`152.5` tokens/success) |
+| Endpoint & calls | `POST /v1/extract` (`model=osp-gen1`, `return_evidence=true`) · **9** calls (`8` answerable + `1` unanswerable) |
+| Overall passed (gold transcript) | **8/9** (`9/9` SHA-256 identity valid, `0` rejected) |
+| OCR-text vs. gold recall | **8/8 (100%)** OCR-text recall · **7/8 (87.5%)** gold recall (`case-04` faithfully extracts `$435.00` from OCR, keeping the intentional `$435.00` vs `$485.00` upstream OCR typo visibly flagged) |
+| Valid-span rate | **8/8 (100%)** cited cases verified verbatim (`0` wrong-field citations) + **1/1** abstention (`case-08`) |
+| OCR box translation | `exact=5`, `approximate=2` (`case-02` ligature + `case-03` dehyphenated `Subtotal: $420.00`), `unmapped=1` (`case-05`, missing `bbox: null`) · **0 boxes invented** |
+| Input tokens | **1,220** total (`152.5` tokens / passed case) |
+| Measured USD cost | **$0.000037** total across 9 calls |
+| Provider compute latency | **28.3 ms** avg (`16.0 ms` median; `13.9–56.6 ms` range; `254.4 ms` total) |
+| End-to-end client latency | **1,012 ms** (`1.01 s`) avg (`1,009 ms` median; `976–1,062 ms` range; `9.10 s` total) |
 
 ## What It Checks
 

@@ -136,6 +136,7 @@ export function App() {
         {activeTab === "workbench" ? (
           <OcrWorkbench
             bundle={activeBundle}
+            liveBundle={bundles.live}
             selectedCaseId={selectedCaseId}
             onSelectCase={setSelectedCaseId}
             onOpenPlayground={() => setActiveTab("playground")}
