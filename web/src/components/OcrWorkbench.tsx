@@ -82,23 +82,15 @@ function outcomeBadge(outcome: CaseOutcome): { label: string; className: string 
 function KpiStrip({
   summary,
   isLive,
-  rawCp,
-  rawBytes,
-  normCp,
-  normBytes,
 }: {
   summary: SummaryMetrics;
   isLive: boolean;
-  rawCp: number;
-  rawBytes: number;
-  normCp: number;
-  normBytes: number;
 }) {
   const cards = [
     {
-      label: "Overall Passed (Gold)",
+      label: "Passed Reviewer Audit",
       value: `${summary.overall_passed_count} / ${summary.total_cases}`,
-      detail: `Identity ${summary.identity_valid_count}/${summary.total_cases} · ${summary.identity_mismatch_count} SHA reject`,
+      detail: `Document verified ${summary.identity_valid_count}/${summary.total_cases} · ${summary.identity_mismatch_count} rejected`,
       accent: "border-l-emerald-500",
     },
     {
@@ -108,31 +100,31 @@ function KpiStrip({
       accent: "border-l-rose-500",
     },
     {
-      label: "Valid Normalized Slices",
+      label: "Verbatim Citations",
       value: `${summary.valid_slice_count} / ${summary.cited_cases}`,
       detail:
         summary.valid_slice_wrong_evidence_count > 0
-          ? `${summary.valid_slice_wrong_evidence_count} valid-slice wrong-field ($420 for Tax)`
+          ? `${summary.valid_slice_wrong_evidence_count} wrong-field citation ($420 for Tax)`
           : "0 wrong-field citations · 1/1 abstention",
       accent: "border-l-indigo-500",
     },
     {
-      label: "OCR Box Translation",
+      label: "Highlight Box Mapping",
       value: `${summary.exact_box_count}E · ${summary.approximate_box_count}A · ${summary.unmapped_span_count}U`,
-      detail: `${summary.invented_box_count} boxes invented · null stays unmapped`,
+      detail: `${summary.invented_box_count} invented · null stays unmapped`,
       accent: "border-l-amber-500",
     },
     isLive && summary.total_input_tokens != null
       ? {
-          label: "Measured Live Billing",
+          label: "Measured Live Usage",
           value: `${summary.total_input_tokens.toLocaleString()} tok · $${(summary.total_cost_usd ?? 0).toFixed(6)}`,
-          detail: `${summary.avg_provider_latency_ms ?? 0}ms avg prov · ${summary.avg_e2e_ms ?? 0}ms e2e · ${rawCp}→${normCp} cp`,
+          detail: `${summary.avg_provider_latency_ms ?? 0}ms avg prov · ${summary.avg_e2e_ms ?? 0}ms e2e`,
           accent: "border-l-teal-500",
         }
       : {
-          label: "Raw → Normalized Shift",
-          value: `${rawCp} → ${normCp} cp`,
-          detail: `${rawBytes} → ${normBytes} B · tokens/cost: N/A`,
+          label: "Offline Fixture Replay",
+          value: `${summary.total_cases} cases · 0 live`,
+          detail: "Synthetic replay · tokens & cost: N/A",
           accent: "border-l-teal-500",
         },
   ];
@@ -187,14 +179,7 @@ export function OcrWorkbench({
       <OspGen1Explainer liveBundle={liveBundle} />
 
       {/* Row 1: KPI Strip */}
-      <KpiStrip
-        summary={bundle.summary}
-        isLive={bundle.isLive}
-        rawCp={bundle.document.raw_total_codepoints}
-        rawBytes={bundle.document.raw_total_utf8_bytes}
-        normCp={bundle.document.normalized_codepoints}
-        normBytes={bundle.document.normalized_utf8_bytes}
-      />
+      <KpiStrip summary={bundle.summary} isLive={bundle.isLive} />
 
       {/* Row 2: 3-Column Split (9 Cases | Boundary Inspector + Provenance | Interactive SVG Receipt Overlay) */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
@@ -293,7 +278,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>1. Normalized SHA-256</span>
+                <span>1. Document Integrity</span>
                 {activeCase.identity_valid ? (
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                 ) : (
@@ -306,7 +291,7 @@ export function OcrWorkbench({
                 }`}
               >
                 {activeCase.identity_valid
-                  ? "PASS · Digest Verified"
+                  ? "PASS · Receipt Verified"
                   : `REJECT · ${activeCase.identity_error}`}
               </div>
               <div className="truncate font-mono text-[9.5px] text-slate-600">
@@ -316,7 +301,7 @@ export function OcrWorkbench({
               </div>
             </div>
 
-            {/* 2. Normalized Slice */}
+            {/* 2. Extracted Field Quote */}
             <div
               className={`rounded-lg border p-2 ${
                 activeCase.valid_span === true
@@ -327,7 +312,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>2. Normalized Slice</span>
+                <span>2. Extracted Quote</span>
                 {activeCase.valid_span === true ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 ) : activeCase.valid_span === null ? (
@@ -349,11 +334,11 @@ export function OcrWorkbench({
                   ? `PASS · '${firstSpan.actual_slice}'`
                   : activeCase.abstained
                     ? "N/A · Abstained"
-                    : "FAIL · Rejected Pre-Slice"}
+                    : "FAIL · Rejected Pre-Check"}
               </div>
               <div className="truncate font-mono text-[9.5px] text-slate-600">
                 {firstSpan && firstSpan.valid_slice
-                  ? `cp[${firstSpan.start}:${firstSpan.end}) · B[${firstSpan.utf8_byte_start}:${firstSpan.utf8_byte_end}) · ${formatLineRange(firstSpan.line_range)}`
+                  ? `${formatLineRange(firstSpan.line_range)} · verified verbatim`
                   : `status=${activeCase.receipt.status}`}
               </div>
             </div>
@@ -371,7 +356,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>3. OCR vs Gold Score</span>
+                <span>3. OCR vs Gold Audit</span>
                 {activeCase.case_passed ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 ) : activeCase.outcome === "ocr_upstream_typo" ? (
@@ -423,7 +408,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>4. OCR Box Mapping</span>
+                <span>4. Highlight Box</span>
                 {activeCase.mapped_box_count > 0 ? (
                   <MapPin className="h-3.5 w-3.5 text-indigo-600" />
                 ) : (

@@ -138,9 +138,9 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-1.5">
         <div className="flex items-center gap-1.5 text-[10.5px]">
-          <span className="font-mono font-semibold text-slate-700">
-            Raw {document.raw_total_codepoints} cp ({document.raw_total_utf8_bytes} B) → Norm{" "}
-            {document.normalized_codepoints} cp ({document.normalized_utf8_bytes} B)
+          <span className="font-semibold text-slate-700">
+            Cleaned Receipt Text · {document.blocks.length} OCR blocks (
+            {document.blocks.filter((b) => !b.bbox).length} missing box)
           </span>
         </div>
 
@@ -156,7 +156,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               }`}
             >
               <Eye className="h-3 w-3" />
-              Norm ↔ Raw
+              Text &amp; Diff
             </button>
             <button
               type="button"
@@ -168,7 +168,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               }`}
             >
               <GitCompareArrows className="h-3 w-3" />
-              Char Map
+              Cleanup Trace
             </button>
             <button
               type="button"
@@ -282,7 +282,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                 <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-500">
                   <span>Raw OCR ({activeBlock.block_id})</span>
                   <span className="font-mono">
-                    {activeBlockSummary.raw_cp}cp/{activeBlockSummary.raw_bytes}B
+                    {activeBlock.bbox ? "bbox: present" : "bbox: null"}
                   </span>
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[10.5px] text-slate-800">
@@ -292,9 +292,9 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
 
               <div className="rounded border border-indigo-200 bg-white px-2 py-1.5">
                 <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-indigo-700">
-                  <span>Normalized Submitted</span>
+                  <span>Cleaned Text Sent</span>
                   <span className="font-mono">
-                    [{activeBlockSummary.norm_start}:{activeBlockSummary.norm_end})
+                    {activeBlock.raw_text === activeBlockSummary.norm_text ? "unchanged" : "cleaned"}
                   </span>
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[10.5px] font-semibold text-indigo-950">
@@ -345,10 +345,10 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
         <div className="thin-scroll flex-1 overflow-x-auto bg-white p-2.5">
           <div className="mb-1.5 flex items-center justify-between text-[10px] text-slate-500">
             <span>
-              Character-level provenance window · rows: Glyph · NormIdx · RawRange · Status
+              OCR cleanup trace · how each cleaned character links back to its raw OCR block
             </span>
             <span className="font-mono">
-              {activeRange ? `[${activeRange[0]}:${activeRange[1]})` : "context"}
+              {activeBlock ? activeBlock.block_id : "context"}
             </span>
           </div>
           <div className="flex gap-1 pb-1">

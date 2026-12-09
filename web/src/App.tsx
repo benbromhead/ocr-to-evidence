@@ -55,12 +55,12 @@ export function App() {
                 ) : (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-indigo-900">
                     <span className="h-1.5 w-1.5 rounded-full bg-indigo-600" />
-                    NORMALIZATION PLAYGROUND · LOCAL VERIFIER
+                    OCR CLEANUP PLAYGROUND · INTERACTIVE
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-slate-500">
-                Normalized-text offsets · OCR box translation · Gold transcript audit
+                Trace extracted receipt fields to real highlight boxes · Flag OCR typos &amp; missing geometry
               </p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export function App() {
                 }`}
               >
                 <Layers className="h-3.5 w-3.5 text-indigo-600" />
-                Receipt Boundary (9 Cases)
+                Receipt Review (9 Cases)
               </button>
               <button
                 type="button"
@@ -93,7 +93,7 @@ export function App() {
                 }`}
               >
                 <FlaskConical className="h-3.5 w-3.5 text-emerald-600" />
-                Normalization Playground
+                OCR Cleanup Playground
               </button>
             </nav>
 

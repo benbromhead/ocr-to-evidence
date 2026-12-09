@@ -130,7 +130,7 @@ export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
   {
     id: "preset-dehyphenation",
     name: "Line-Wrap Dehyphenation (-\\n)",
-    description: "Shows how 'Sub-\\ntotal' shrinks by 2 code points and marks the merged character approximate.",
+    description: "Rejoins 'Sub-\\ntotal' into 'Subtotal' and marks the highlight box approximate.",
     blocks: [
       { block_id: "blk-01-wrap", raw_text: "Sub-\ntotal: $420.00\nReim-\nbursement: $50.00", has_bbox: true },
     ],
@@ -140,7 +140,7 @@ export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
   {
     id: "preset-multi-ligature",
     name: "All 5 Typographic Ligatures",
-    description: "Expands ﬀ, ﬁ, ﬂ, ﬃ, ﬄ (3 UTF-8 bytes each -> 2-3 ASCII bytes) with exact vs approximate provenance.",
+    description: "Expands typographic ligatures (ﬀ, ﬁ, ﬂ, ﬃ, ﬄ) into searchable text while tracking approximate box mapping.",
     blocks: [
       { block_id: "blk-01-lig", raw_text: "O\ufb00ice \ufb01lter \ufb02ow ba\ufb04e e\ufb03ciency report", has_bbox: true },
     ],

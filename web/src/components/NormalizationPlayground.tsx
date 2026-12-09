@@ -7,7 +7,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
-  codePointToUtf8ByteRange,
   deriveLineRange,
   formatLineRange,
   mapSpanToOcr,
@@ -73,9 +72,6 @@ export function NormalizationPlayground() {
   const lineRange = boundsValid
     ? deriveLineRange(normalizedDoc.code_points, clampedStart, clampedEnd)
     : null;
-  const [byteStart, byteEnd] = boundsValid
-    ? codePointToUtf8ByteRange(normalizedDoc.code_points, clampedStart, clampedEnd)
-    : [0, 0];
   const mapping = boundsValid
     ? mapSpanToOcr(normalizedDoc, clampedStart, clampedEnd)
     : null;
@@ -131,8 +127,7 @@ export function NormalizationPlayground() {
           ))}
         </div>
         <span className="font-mono text-[11px] text-slate-500">
-          Raw {normalizedDoc.raw_total_codepoints} cp ({normalizedDoc.raw_total_utf8_bytes} B) → Norm{" "}
-          {normalizedDoc.normalized_codepoints} cp ({normalizedDoc.normalized_utf8_bytes} B)
+          {blocks.length} OCR blocks · {blocks.filter((b) => !b.has_bbox).length} missing box
         </span>
       </div>
 
@@ -193,21 +188,21 @@ export function NormalizationPlayground() {
             ))}
           </div>
 
-          {/* Half-open Code-Point Sliders */}
+          {/* Highlighted Field Selection Sliders */}
           <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-700">
-                Normalized Span [start, end)
+                Highlighted Field Selection
               </span>
               <span className="font-mono text-[11px] font-bold text-indigo-700">
-                {formatLineRange(lineRange)} · B[{byteStart}:{byteEnd})
+                {formatLineRange(lineRange)} · {sliceText.length} chars
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <div className="flex items-center justify-between text-[11px]">
                   <label htmlFor="ocr-cp-start" className="text-slate-600">
-                    start (CP)
+                    Start
                   </label>
                   <input
                     id="ocr-cp-start"
@@ -225,14 +220,14 @@ export function NormalizationPlayground() {
                   max={Math.max(0, maxCp - 1)}
                   value={clampedStart}
                   onChange={(e) => setStart(Number(e.target.value))}
-                  aria-label="Normalized start offset slider"
+                  aria-label="Selection start slider"
                   className="mt-1.5 w-full accent-indigo-600"
                 />
               </div>
               <div>
                 <div className="flex items-center justify-between text-[11px]">
                   <label htmlFor="ocr-cp-end" className="text-slate-600">
-                    end (CP)
+                    End
                   </label>
                   <input
                     id="ocr-cp-end"
@@ -250,7 +245,7 @@ export function NormalizationPlayground() {
                   max={Math.max(1, maxCp)}
                   value={clampedEnd}
                   onChange={(e) => setEnd(Number(e.target.value))}
-                  aria-label="Normalized end offset slider"
+                  aria-label="Selection end slider"
                   className="mt-1.5 w-full accent-indigo-600"
                 />
               </div>
@@ -261,8 +256,7 @@ export function NormalizationPlayground() {
           <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800">
               <Fingerprint className="h-3.5 w-3.5 text-indigo-600" />
-              Normalized Submitted SHA-256 (
-              {shaInfo.engine === "webcrypto" ? "WebCrypto API" : "Pure-TS Fallback"})
+              Cleaned Document Fingerprint (SHA-256)
             </div>
             <div className="mt-1 break-all font-mono text-[10.5px] text-slate-700">
               {shaInfo.hex}
@@ -274,7 +268,7 @@ export function NormalizationPlayground() {
         <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-              Live Deterministic Normalization &amp; Box-Mapping Output
+              Live OCR Cleanup &amp; Highlight Box Output
             </h2>
             {mapping && (
               <span
@@ -306,20 +300,20 @@ export function NormalizationPlayground() {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase text-emerald-800">
-                  <span>Selected Slice</span>
+                  <span>Selected Field Text</span>
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 </div>
                 <div className="mt-1 break-all font-mono text-xs font-bold text-slate-900">
                   {sliceText.replace(/\n/g, "↵")}
                 </div>
                 <div className="mt-1 font-mono text-[10px] text-emerald-700">
-                  cp[{clampedStart}:{clampedEnd}) · bytes[{byteStart}:{byteEnd})
+                  {formatLineRange(lineRange)} · verified verbatim
                 </div>
               </div>
 
               <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-2.5">
                 <div className="text-[10px] font-bold uppercase text-amber-900">
-                  Char Provenance Split
+                  OCR Cleanup Impact
                 </div>
                 <div className="mt-1 font-mono text-xs font-bold text-slate-900">
                   {mapping.exact_char_count} exact · {mapping.approximate_char_count} approx ·{" "}
@@ -329,25 +323,23 @@ export function NormalizationPlayground() {
                   rules:{" "}
                   {mapping.rules_applied.length > 0
                     ? mapping.rules_applied.join(", ")
-                    : "none (1:1 exact)"}
+                    : "none (unchanged)"}
                 </div>
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                 <div className="text-[10px] font-bold uppercase text-slate-700">
-                  OCR Geometry Output
+                  Receipt Highlight Box
                 </div>
                 <div className="mt-1 font-mono text-xs font-bold text-slate-900">
                   {mapping.boxes.length === 0
-                    ? "0 boxes (0 invented!)"
+                    ? "0 boxes (never invented!)"
                     : `${mapping.boxes.length} mapped box(es)`}
                 </div>
                 <div className="mt-1 truncate font-mono text-[10px] text-slate-600">
                   {mapping.boxes.length > 0
-                    ? mapping.boxes
-                        .map((b) => `${b.block_id} raw[${b.raw_start}:${b.raw_end})`)
-                        .join(" · ")
-                    : "Missing bbox or injected marker"}
+                    ? mapping.boxes.map((b) => b.block_id).join(" · ")
+                    : "Missing bbox or injected page marker"}
                 </div>
               </div>
             </div>
@@ -357,10 +349,10 @@ export function NormalizationPlayground() {
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
             <div className="mb-1.5 flex items-center justify-between text-[10.5px] text-slate-600">
               <span className="font-semibold">
-                Interactive CharProvenance Ribbon (click to set start, Shift+click to set end)
+                OCR Cleanup Trace (click to set start, Shift+click to set end)
               </span>
               <span className="font-mono text-[10px] text-slate-500">
-                Glyph · Norm · Raw · Status
+                Char · Cleaned · Raw · Status
               </span>
             </div>
             <div className="thin-scroll flex gap-1 overflow-x-auto pb-1">

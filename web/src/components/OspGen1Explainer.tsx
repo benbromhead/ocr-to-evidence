@@ -27,24 +27,24 @@ export function OspGen1Explainer({ liveBundle }: OspGen1ExplainerProps) {
   const steps = [
     {
       step: "1",
-      title: "Input · Normalized OCR Text",
+      title: "Input · Cleaned OCR Text",
       icon: FileText,
       accent: "bg-slate-100 text-slate-700",
-      body: "Raw OCR blocks are deterministically normalized (expanding ligatures like ﬁ → fi, joining Sub-\\ntotal, adding [PAGE 1]) while recording a character map back to each raw OCR block.",
+      body: "Messy raw OCR blocks are cleaned deterministically (expanding ligatures like ﬁ → fi, rejoining Sub-\\ntotal, adding [PAGE 1]) while keeping a link back to each original OCR block.",
     },
     {
       step: "2",
-      title: "osp-gen1 · Verbatim Extraction",
+      title: "osp-gen1 · Field Extraction",
       icon: Cpu,
       accent: "bg-indigo-50 text-indigo-700",
-      body: "Normalized text and the question go to POST /v1/extract (return_evidence=true). osp-gen1 returns exact Unicode code-point offsets [start, end) or abstains when a field is absent.",
+      body: "The cleaned receipt text and question go to POST /v1/extract (return_evidence=true). osp-gen1 extracts the verbatim field text from the receipt—or explicitly abstains when a field is missing.",
     },
     {
       step: "3",
-      title: "Verified Result · Box Mapping",
+      title: "Verified Highlights · Reviewer Audit",
       icon: ShieldCheck,
       accent: "bg-emerald-50 text-emerald-700",
-      body: "Spans are checked against the text SHA-256 digest, projected to OCR boxes (exact, approximate, or unmapped — 0 invented boxes), and scored against both OCR text and gold transcripts.",
+      body: "Extracted fields are verified against the receipt, projected to real highlight boxes (exact, approximate, or unmapped — 0 boxes invented), and compared against OCR vs. human transcripts to flag typos.",
     },
   ];
 
@@ -60,14 +60,14 @@ export function OspGen1Explainer({ liveBundle }: OspGen1ExplainerProps) {
       sub: `${summary.gold_evidence_correct_count}/${summary.answerable_cases} gold ($435 vs $485 typo)`,
     },
     {
-      label: "Valid-Span Rate",
+      label: "Verbatim Citations",
       value: `${summary.valid_slice_count}/${summary.cited_cases} (${validSpanPct}%)`,
       sub: `${summary.valid_slice_wrong_evidence_count} wrong-field · ${summary.unanswerable_correct_abstention_count}/${summary.unanswerable_cases} abstained`,
     },
     {
-      label: "Box Translation",
+      label: "Highlight Boxes",
       value: `${summary.exact_box_count}E · ${summary.approximate_box_count}A · ${summary.unmapped_span_count}U`,
-      sub: `${summary.invented_box_count} invented · null stays unmapped`,
+      sub: `${summary.invented_box_count} invented · null bbox unmapped`,
     },
     {
       label: "Tokens & Cost",
@@ -141,9 +141,9 @@ export function OspGen1Explainer({ liveBundle }: OspGen1ExplainerProps) {
             osp-gen1 Performance Metrics · Measured {runDate}
           </span>
           <span className="text-[10.5px] text-slate-500">
-            Honest boundary check: <code className="font-mono text-slate-700">case-04</code>{" "}
-            preserves the upstream OCR typo (<code className="font-mono text-rose-700">$435.00</code>{" "}
-            vs <code className="font-mono text-emerald-700">$485.00</code> gold) · 0 boxes invented
+            Human-reviewer spotlight: <code className="font-mono text-slate-700">case-04</code>{" "}
+            keeps the upstream OCR typo (<code className="font-mono text-rose-700">$435.00</code>{" "}
+            vs <code className="font-mono text-emerald-700">$485.00</code> printed) immediately visible · 0 boxes invented
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">

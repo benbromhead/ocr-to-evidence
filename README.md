@@ -1,16 +1,16 @@
 # ocr-to-evidence
 
-A zero-runtime-dependency Python verifier and interactive static web workbench showing the exact provenance boundary between scanned OCR blocks, normalized text sent to an extractor, and gold human transcripts.
+Trace extracted invoice and receipt fields back to **real highlight boxes on the scanned image**—honestly flagging when OCR dropped coordinates (never faking a box), handling messy OCR line wraps and ligatures (`Sub-\ntotal`, `ﬁ`), and making upstream OCR typos (`$435.00` vs `$485.00`) immediately visible to a human reviewer.
 
-**Live Static Demo:** <https://benbromhead.github.io/ocr-to-evidence/> — interactive receipt overlay and normalization playground featuring the archived live `osp-gen1` run with a toggle to the offline synthetic fixture replay (no backend or browser API calls).
+**Live Static Demo:** <https://benbromhead.github.io/ocr-to-evidence/> — interactive receipt highlight overlay and OCR cleanup playground displaying the archived live `osp-gen1` run (`2026-12-09`) by default, with a toggle to the offline synthetic fixture replay (no backend or browser API calls).
 
 ## How `osp-gen1` is used
 
-`ocr-to-evidence` places `osp-gen1` directly after deterministic OCR text normalization and before bounding-box projection so every citation stays auditable across OCR quirks:
+`ocr-to-evidence` runs `osp-gen1` between deterministic OCR text cleanup and image highlight projection so reviewers can always verify where an extracted field actually came from:
 
-1. **Input (normalized OCR text):** Raw OCR blocks are normalized deterministically—expanding ligatures (`ﬁ` → `fi`), joining line-wrapped hyphens (`Sub-\ntotal` → `Subtotal`), and inserting `[PAGE 1]` markers—while keeping a character-level map back to each original OCR block.
-2. **Extraction (`osp-gen1`):** Each question and the normalized text are sent to `POST /v1/extract` (`model=osp-gen1`, `return_evidence=true`). `osp-gen1` returns exact character offsets (`[start, end)`) for verbatim answer and supporting evidence spans, or explicitly abstains when the requested field is missing.
-3. **Verified bounding-box mapping:** Every returned span is verified against the normalized text's SHA-256 digest and exact code-point slice, translated back to OCR bounding boxes labeled `exact`, `approximate`, or `unmapped` (never inventing geometry when `bbox: null`), and scored separately against OCR text and the gold human transcript.
+1. **Input (cleaned OCR text):** Raw OCR text blocks are cleaned deterministically—expanding typographic ligatures (`ﬁ` → `fi`), rejoining hyphenated line wraps (`Sub-\ntotal` → `Subtotal`), and inserting `[PAGE 1]` markers—while keeping a link back to each original OCR block.
+2. **Extraction (`osp-gen1`):** Each invoice question and the cleaned receipt text go to `POST /v1/extract` (`model=osp-gen1`, `return_evidence=true`). `osp-gen1` returns verbatim field text grounded in the receipt—or explicitly abstains when the requested field is absent.
+3. **Verified highlight boxes & reviewer audit:** Each extracted field is checked against the submitted receipt document, projected back to real OCR highlight boxes labeled `exact`, `approximate`, or `unmapped` (never inventing a box when OCR coordinates are missing), and scored separately against OCR text and the gold human transcript so upstream OCR typos stand out immediately.
 
 ## Measured `osp-gen1` performance (2026-12-09)
 
@@ -19,10 +19,10 @@ Measured results from `python -m demo ocr-boundary --mode live --max-calls 12` a
 | Metric | Measured Live `osp-gen1` Result |
 | --- | --- |
 | Endpoint & calls | `POST /v1/extract` (`model=osp-gen1`, `return_evidence=true`) · **9** calls (`8` answerable + `1` unanswerable) |
-| Overall passed (gold transcript) | **8/9** (`9/9` SHA-256 identity valid, `0` rejected) |
-| OCR-text vs. gold recall | **8/8 (100%)** OCR-text recall · **7/8 (87.5%)** gold recall (`case-04` faithfully extracts `$435.00` from OCR, keeping the intentional `$435.00` vs `$485.00` upstream OCR typo visibly flagged) |
-| Valid-span rate | **8/8 (100%)** cited cases verified verbatim (`0` wrong-field citations) + **1/1** abstention (`case-08`) |
-| OCR box translation | `exact=5`, `approximate=2` (`case-02` ligature + `case-03` dehyphenated `Subtotal: $420.00`), `unmapped=1` (`case-05`, missing `bbox: null`) · **0 boxes invented** |
+| Overall passed (gold transcript) | **8/9** (`9/9` document identity verified, `0` rejected) |
+| OCR-text vs. gold recall | **8/8 (100%)** OCR-text recall · **7/8 (87.5%)** gold recall (`case-04` faithfully extracts `$435.00` from OCR, keeping the intentional `$435.00` vs `$485.00` upstream OCR typo visibly flagged for human review) |
+| Verbatim field verification | **8/8 (100%)** cited fields verified verbatim (`0` wrong-field citations) + **1/1** abstention (`case-08`) |
+| Receipt highlight boxes | `exact=5`, `approximate=2` (`case-02` ligature + `case-03` line-wrapped `Subtotal: $420.00`), `unmapped=1` (`case-05`, missing `bbox: null`) · **0 boxes invented** |
 | Input tokens | **1,220** total (`152.5` tokens / passed case) |
 | Measured USD cost | **$0.000037** total across 9 calls |
 | Provider compute latency | **28.3 ms** avg (`16.0 ms` median; `13.9–56.6 ms` range; `254.4 ms` total) |
@@ -30,9 +30,9 @@ Measured results from `python -m demo ocr-boundary --mode live --max-calls 12` a
 
 ## What It Checks
 
-1. **Normalized-text span validity:** verifies `source_id`, UTF-8 `text_sha256`, half-open Unicode code-point offsets (`text[start:end] == span.text`), UTF-8 byte offsets, and 1-based line ranges against the exact submitted text.
-2. **Explicit OCR box translation:** maps each normalized code point back through deterministic normalization rules (`ligature_expansion`, `dehyphenation`, injected page/block markers), labeling spans as `exact`, `approximate`, or `unmapped` — never inventing a bounding box when OCR geometry is missing (`bbox: null`).
-3. **OCR-text vs. gold-transcript scoring:** keeps upstream OCR errors visible (`$435.00` in OCR vs. `$485.00` printed on the receipt) and separates verbatim slice validity from right evidence and abstention.
+1. **Document & verbatim field check:** verifies every extracted quote belongs to the exact submitted receipt document and text before highlighting anything on the image.
+2. **Honest receipt highlight boxes:** traces cleaned fields back through ligature expansion (`ﬁ` → `fi`), line-wrap joining (`Sub-\ntotal` → `Subtotal`), and page markers, labeling highlights as `exact`, `approximate`, or `unmapped` — never inventing a bounding box when OCR geometry is missing (`bbox: null`).
+3. **Human-reviewer typo visibility:** keeps upstream OCR errors visible (`$435.00` in OCR vs. `$485.00` printed on the receipt) and separates verbatim extraction from right-field accuracy and clean abstention.
 
 ## Quickstart (Offline)
 

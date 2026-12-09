@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   BarElement,
   CategoryScale,
@@ -20,9 +20,7 @@ interface OcrChartsRowProps {
   summary: SummaryMetrics;
 }
 
-export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
-  const [leftView, setLeftView] = useState<"boxes" | "shift">("boxes");
-
+export function OcrChartsRow({ cases, summary }: OcrChartsRowProps) {
   const boxStatusData = useMemo(
     () => ({
       labels: [
@@ -51,31 +49,6 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
     [summary, cases],
   );
 
-  const stageShiftData = useMemo(
-    () => ({
-      labels: ["Raw OCR Blocks", "Normalized Submitted"],
-      datasets: [
-        {
-          label: "Unicode Code Points (cp)",
-          data: [document.raw_total_codepoints, document.normalized_codepoints],
-          backgroundColor: "#4f46e5",
-          borderRadius: 5,
-          barPercentage: 0.72,
-          categoryPercentage: 0.6,
-        },
-        {
-          label: "UTF-8 Bytes (B)",
-          data: [document.raw_total_utf8_bytes, document.normalized_utf8_bytes],
-          backgroundColor: "#0d9488",
-          borderRadius: 5,
-          barPercentage: 0.72,
-          categoryPercentage: 0.6,
-        },
-      ],
-    }),
-    [document],
-  );
-
   const leftOptions: ChartOptions<"bar"> = useMemo(
     () => ({
       responsive: true,
@@ -83,17 +56,7 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
       animation: { duration: 0 },
       plugins: {
         legend: {
-          display: leftView === "shift",
-          position: "top",
-          align: "start",
-          labels: {
-            boxWidth: 10,
-            boxHeight: 10,
-            usePointStyle: true,
-            pointStyle: "rectRounded",
-            color: "#334155",
-            font: { size: 10.5, weight: 500 },
-          },
+          display: false,
         },
         tooltip: {
           backgroundColor: "#0f172a",
@@ -109,24 +72,24 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
         },
         y: {
           beginAtZero: true,
-          suggestedMax: leftView === "boxes" ? 4 : 300,
+          suggestedMax: 6,
           grid: { color: "#f1f5f9" },
           ticks: {
-            stepSize: leftView === "boxes" ? 1 : undefined,
+            stepSize: 1,
             color: "#64748b",
             font: { size: 10.5 },
           },
           border: { display: false },
           title: {
             display: true,
-            text: leftView === "boxes" ? "Count" : "Length (cp / bytes)",
+            text: "Cases",
             color: "#64748b",
             font: { size: 10.5, weight: 600 },
           },
         },
       },
     }),
-    [leftView],
+    [],
   );
 
   // Right chart: OCR-text vs Gold Recall & 9-Case Multi-Axis Breakdown
@@ -147,10 +110,10 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
 
     return {
       labels: [
-        "1. SHA-256 Identity",
-        "2. Normalized Slice",
-        "3. OCR-Text Fidelity",
-        "4. Gold Transcript",
+        "1. Document Verified",
+        "2. Verbatim Quote",
+        "3. Matches OCR Text",
+        "4. Matches Gold Receipt",
       ],
       datasets: [
         {
@@ -178,7 +141,7 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
           borderRadius: 4,
         },
         {
-          label: "Wrong Field (Valid Slice)",
+          label: "Wrong Field Cited",
           data: [0, 0, wrongField, wrongField],
           backgroundColor: "#f43f5e",
           borderRadius: 4,
@@ -190,7 +153,7 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
           borderRadius: 4,
         },
         {
-          label: "SHA-256 Rejected",
+          label: "Document Rejected",
           data: [idRej, sliceRej, idRej, idRej],
           backgroundColor: "#64748b",
           borderRadius: 4,
@@ -255,51 +218,18 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
 
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-      {/* Left Chart: Box Translation & Stage Offset Drift */}
+      {/* Left Chart: Highlight Box Status */}
       <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-xs lg:col-span-6">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-              {leftView === "boxes"
-                ? "OCR Box-Translation Status (0 Invented)"
-                : "Raw OCR → Normalized Stage Offset Shift"}
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              {leftView === "boxes"
-                ? `exact=${summary.exact_box_count} · approximate=${summary.approximate_box_count} · unmapped=${summary.unmapped_span_count} · ${summary.invented_box_count} boxes ever fabricated for null bbox`
-                : `Raw ${document.raw_total_codepoints} cp (${document.raw_total_utf8_bytes} B) → Normalized ${document.normalized_codepoints} cp (${document.normalized_utf8_bytes} B) via [PAGE 1], ligatures, dehyphenation`}
-            </p>
-          </div>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[10.5px] font-medium">
-            <button
-              type="button"
-              onClick={() => setLeftView("boxes")}
-              className={`rounded-md px-2 py-1 transition ${
-                leftView === "boxes"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Box Status
-            </button>
-            <button
-              type="button"
-              onClick={() => setLeftView("shift")}
-              className={`rounded-md px-2 py-1 transition ${
-                leftView === "shift"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Stage Shift
-            </button>
-          </div>
+        <div className="mb-1.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+            Receipt Highlight Box Mapping (0 Invented)
+          </h2>
+          <p className="text-[11px] text-slate-500">
+            exact={summary.exact_box_count} · approximate={summary.approximate_box_count} (ligatures &amp; line wraps) · unmapped={summary.unmapped_span_count} · {summary.invented_box_count} boxes ever faked for missing geometry
+          </p>
         </div>
         <div className="h-[156px] w-full">
-          <Bar
-            data={leftView === "boxes" ? boxStatusData : stageShiftData}
-            options={leftOptions}
-          />
+          <Bar data={boxStatusData} options={leftOptions} />
         </div>
       </section>
 
@@ -307,10 +237,10 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
       <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-xs lg:col-span-6">
         <div className="mb-1.5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-            OCR-Text vs Gold Transcript Scoring Breakdown (9 Cases)
+            OCR-Text vs Gold Receipt Audit Breakdown (9 Cases)
           </h2>
           <p className="text-[11px] text-slate-500">
-            OCR-text recall {summary.ocr_evidence_correct_count}/{summary.answerable_cases} vs Gold recall {summary.gold_evidence_correct_count}/{summary.answerable_cases} — upstream OCR typo ($435 vs $485) stays visible
+            OCR-text recall {summary.ocr_evidence_correct_count}/{summary.answerable_cases} vs Gold recall {summary.gold_evidence_correct_count}/{summary.answerable_cases} — upstream OCR typo ($435 vs $485) stays visible to reviewers
           </p>
         </div>
         <div className="h-[156px] w-full">
