@@ -12,7 +12,7 @@ Coordinate contract:
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 import hashlib
 from typing import Any
 
@@ -102,15 +102,130 @@ class ReceiptVerification:
     abstained: bool
     valid_slice: bool | None
     spans: list[SpanVerification]
+    evidence_spans: list[SpanVerification] = field(default_factory=list)
+    raw_api_status: str | None = None
+    diagnostics: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["spans"] = [s.to_dict() for s in self.spans]
+        data["evidence_spans"] = [s.to_dict() for s in self.evidence_spans]
         return data
 
 
 def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _verify_span_item(
+    raw: dict[str, Any],
+    *,
+    source_id: str,
+    doc: NormalizedOcrDocument | None,
+    identity_valid: bool,
+    identity_error: str | None,
+) -> SpanVerification:
+    span_src_id = str(raw.get("source_id", source_id))
+    start = raw.get("start")
+    end = raw.get("end")
+    claimed_text = str(raw.get("text", ""))
+    span_score = raw.get("score")
+
+    if not identity_valid or doc is None:
+        return SpanVerification(
+            source_id=span_src_id,
+            start=start if _is_int(start) else -1,
+            end=end if _is_int(end) else -1,
+            claimed_text=claimed_text,
+            actual_slice=None,
+            score=span_score,
+            bounds_valid=False,
+            verbatim_match=False,
+            valid_slice=False,
+            error=identity_error or "identity_mismatch",
+            line_range=None,
+            utf8_byte_start=None,
+            utf8_byte_end=None,
+            ocr_mapping=None,
+        )
+
+    if span_src_id != source_id:
+        return SpanVerification(
+            source_id=span_src_id,
+            start=start if _is_int(start) else -1,
+            end=end if _is_int(end) else -1,
+            claimed_text=claimed_text,
+            actual_slice=None,
+            score=span_score,
+            bounds_valid=False,
+            verbatim_match=False,
+            valid_slice=False,
+            error="span_source_id_mismatch",
+            line_range=None,
+            utf8_byte_start=None,
+            utf8_byte_end=None,
+            ocr_mapping=None,
+        )
+
+    if not (_is_int(start) and _is_int(end)):
+        return SpanVerification(
+            source_id=span_src_id,
+            start=-1,
+            end=-1,
+            claimed_text=claimed_text,
+            actual_slice=None,
+            score=span_score,
+            bounds_valid=False,
+            verbatim_match=False,
+            valid_slice=False,
+            error="non_integer_offsets",
+            line_range=None,
+            utf8_byte_start=None,
+            utf8_byte_end=None,
+            ocr_mapping=None,
+        )
+
+    bounds_valid = 0 <= start < end <= len(doc.text)
+    if not bounds_valid:
+        return SpanVerification(
+            source_id=span_src_id,
+            start=start,
+            end=end,
+            claimed_text=claimed_text,
+            actual_slice=None,
+            score=span_score,
+            bounds_valid=False,
+            verbatim_match=False,
+            valid_slice=False,
+            error="offset_out_of_bounds",
+            line_range=None,
+            utf8_byte_start=None,
+            utf8_byte_end=None,
+            ocr_mapping=None,
+        )
+
+    actual_slice = doc.text[start:end]
+    verbatim_match = actual_slice == claimed_text
+    line_range = derive_line_range(doc.text, start, end)
+    byte_start, byte_end = codepoint_to_utf8_byte_range(doc.text, start, end)
+    mapping = map_span_to_ocr(doc, start, end).to_dict() if verbatim_match else None
+
+    return SpanVerification(
+        source_id=span_src_id,
+        start=start,
+        end=end,
+        claimed_text=claimed_text,
+        actual_slice=actual_slice,
+        score=span_score,
+        bounds_valid=True,
+        verbatim_match=verbatim_match,
+        valid_slice=verbatim_match,
+        error=None if verbatim_match else "span_text_mismatch",
+        line_range=line_range,
+        utf8_byte_start=byte_start,
+        utf8_byte_end=byte_end,
+        ocr_mapping=mapping,
+    )
 
 
 def verify_receipt(
@@ -122,8 +237,11 @@ def verify_receipt(
     source_id = str(receipt.get("source_id", ""))
     claimed_sha256 = str(receipt.get("text_sha256", ""))
     status = str(receipt.get("status", "unknown"))
+    raw_api_status = receipt.get("raw_api_status")
+    diagnostics = receipt.get("diagnostics") if isinstance(receipt.get("diagnostics"), dict) else None
     confidence = receipt.get("confidence")
     raw_spans = list(receipt.get("spans") or [])
+    raw_evidence = list(receipt.get("evidence_spans") or receipt.get("evidence") or [])
 
     doc = docs_by_id.get(source_id)
     actual_sha256 = compute_text_sha256(doc.text) if doc is not None else None
@@ -140,133 +258,40 @@ def verify_receipt(
         identity_valid = False
         identity_error = "source_digest_mismatch"
 
-    abstained = len(raw_spans) == 0 and status in {"empty", "insufficient"}
+    abstained = len(raw_spans) == 0 and status in {"empty", "insufficient", "abstained"}
 
-    verified_spans: list[SpanVerification] = []
-    for raw in raw_spans:
-        span_src_id = str(raw.get("source_id", source_id))
-        start = raw.get("start")
-        end = raw.get("end")
-        claimed_text = str(raw.get("text", ""))
-        span_score = raw.get("score")
-
-        if not identity_valid or doc is None:
-            verified_spans.append(
-                SpanVerification(
-                    source_id=span_src_id,
-                    start=start if _is_int(start) else -1,
-                    end=end if _is_int(end) else -1,
-                    claimed_text=claimed_text,
-                    actual_slice=None,
-                    score=span_score,
-                    bounds_valid=False,
-                    verbatim_match=False,
-                    valid_slice=False,
-                    error=identity_error or "identity_mismatch",
-                    line_range=None,
-                    utf8_byte_start=None,
-                    utf8_byte_end=None,
-                    ocr_mapping=None,
-                )
-            )
-            continue
-
-        if span_src_id != source_id:
-            verified_spans.append(
-                SpanVerification(
-                    source_id=span_src_id,
-                    start=start if _is_int(start) else -1,
-                    end=end if _is_int(end) else -1,
-                    claimed_text=claimed_text,
-                    actual_slice=None,
-                    score=span_score,
-                    bounds_valid=False,
-                    verbatim_match=False,
-                    valid_slice=False,
-                    error="span_source_id_mismatch",
-                    line_range=None,
-                    utf8_byte_start=None,
-                    utf8_byte_end=None,
-                    ocr_mapping=None,
-                )
-            )
-            continue
-
-        if not (_is_int(start) and _is_int(end)):
-            verified_spans.append(
-                SpanVerification(
-                    source_id=span_src_id,
-                    start=-1,
-                    end=-1,
-                    claimed_text=claimed_text,
-                    actual_slice=None,
-                    score=span_score,
-                    bounds_valid=False,
-                    verbatim_match=False,
-                    valid_slice=False,
-                    error="non_integer_offsets",
-                    line_range=None,
-                    utf8_byte_start=None,
-                    utf8_byte_end=None,
-                    ocr_mapping=None,
-                )
-            )
-            continue
-
-        bounds_valid = 0 <= start < end <= len(doc.text)
-        if not bounds_valid:
-            verified_spans.append(
-                SpanVerification(
-                    source_id=span_src_id,
-                    start=start,
-                    end=end,
-                    claimed_text=claimed_text,
-                    actual_slice=None,
-                    score=span_score,
-                    bounds_valid=False,
-                    verbatim_match=False,
-                    valid_slice=False,
-                    error="offset_out_of_bounds",
-                    line_range=None,
-                    utf8_byte_start=None,
-                    utf8_byte_end=None,
-                    ocr_mapping=None,
-                )
-            )
-            continue
-
-        actual_slice = doc.text[start:end]
-        verbatim_match = actual_slice == claimed_text
-        line_range = derive_line_range(doc.text, start, end)
-        byte_start, byte_end = codepoint_to_utf8_byte_range(doc.text, start, end)
-        mapping = map_span_to_ocr(doc, start, end).to_dict() if verbatim_match else None
-
-        verified_spans.append(
-            SpanVerification(
-                source_id=span_src_id,
-                start=start,
-                end=end,
-                claimed_text=claimed_text,
-                actual_slice=actual_slice,
-                score=span_score,
-                bounds_valid=True,
-                verbatim_match=verbatim_match,
-                valid_slice=verbatim_match,
-                error=None if verbatim_match else "span_text_mismatch",
-                line_range=line_range,
-                utf8_byte_start=byte_start,
-                utf8_byte_end=byte_end,
-                ocr_mapping=mapping,
-            )
+    verified_spans = [
+        _verify_span_item(
+            raw,
+            source_id=source_id,
+            doc=doc,
+            identity_valid=identity_valid,
+            identity_error=identity_error,
         )
+        for raw in raw_spans
+    ]
+    verified_evidence_spans = [
+        _verify_span_item(
+            raw,
+            source_id=source_id,
+            doc=doc,
+            identity_valid=identity_valid,
+            identity_error=identity_error,
+        )
+        for raw in raw_evidence
+    ]
 
+    all_evidence_valid = all(sp.valid_slice for sp in verified_evidence_spans)
     valid_slice: bool | None
     if not identity_valid:
         valid_slice = False
     elif len(verified_spans) == 0:
-        valid_slice = None if abstained else False
+        if abstained:
+            valid_slice = None if all_evidence_valid else False
+        else:
+            valid_slice = False
     else:
-        valid_slice = all(sp.valid_slice for sp in verified_spans)
+        valid_slice = all(sp.valid_slice for sp in verified_spans) and all_evidence_valid
 
     return ReceiptVerification(
         source_id=source_id,
@@ -279,4 +304,7 @@ def verify_receipt(
         abstained=abstained,
         valid_slice=valid_slice,
         spans=verified_spans,
+        evidence_spans=verified_evidence_spans,
+        raw_api_status=str(raw_api_status) if raw_api_status is not None else None,
+        diagnostics=diagnostics,
     )

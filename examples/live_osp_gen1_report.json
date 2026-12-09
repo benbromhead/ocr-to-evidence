@@ -1,0 +1,1711 @@
+{
+  "schema_version": "1.0",
+  "fixture_id": "ocr-to-evidence-receipt-v1",
+  "variant": "ocr-boundary",
+  "mode": "live",
+  "live_run": true,
+  "label": "LIVE RUN (Lanius osp-gen1)",
+  "model": "osp-gen1",
+  "tool_version": "0.1.0",
+  "generated_at": "2026-12-09T10:27:38Z",
+  "summary": {
+    "total_cases": 9,
+    "answerable_cases": 8,
+    "unanswerable_cases": 1,
+    "identity_valid_count": 9,
+    "identity_mismatch_count": 0,
+    "cited_cases": 8,
+    "valid_slice_count": 8,
+    "ocr_evidence_correct_count": 8,
+    "gold_evidence_correct_count": 7,
+    "gold_answerable_recall": 0.875,
+    "ocr_upstream_typo_count": 1,
+    "valid_slice_wrong_evidence_count": 0,
+    "false_abstention_count": 0,
+    "unanswerable_correct_abstention_count": 1,
+    "abstention_accuracy": 1.0,
+    "exact_box_count": 5,
+    "approximate_box_count": 2,
+    "unmapped_span_count": 1,
+    "overall_passed_count": 8,
+    "error_count": 0,
+    "total_input_tokens": 1220,
+    "total_cost_usd": 3.66e-05,
+    "tokens_per_success": 152.5
+  },
+  "document": {
+    "source_id": "receipt-northstar-0419",
+    "name": "synthetic_receipt.svg",
+    "version": "1.0.0",
+    "page_width": 600,
+    "page_height": 760,
+    "line_ending_mode": "LF",
+    "normalization_policy": "ligature_expansion + line_wrap_dehyphenation + explicit_page_marker",
+    "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+    "raw_total_codepoints": 263,
+    "raw_total_utf8_bytes": 267,
+    "normalized_codepoints": 279,
+    "normalized_utf8_bytes": 281,
+    "text": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $435.00\nPayment Terms: Net 30 days\nDispatch Note: Dock pickup at Warehouse Bay 4\n",
+    "blocks": [
+      {
+        "block_id": "blk-01-header",
+        "page": 1,
+        "bbox": [
+          48,
+          58,
+          490,
+          68
+        ],
+        "raw_text": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary",
+        "ocr_confidence": 0.99,
+        "known_ocr_error": null
+      },
+      {
+        "block_id": "blk-02-invoice-meta",
+        "page": 1,
+        "bbox": [
+          48,
+          156,
+          360,
+          68
+        ],
+        "raw_text": "Invoice: INV-2026-0419\nDate: 2026-04-19",
+        "ocr_confidence": 0.98,
+        "known_ocr_error": null
+      },
+      {
+        "block_id": "blk-03-item",
+        "page": 1,
+        "bbox": [
+          48,
+          260,
+          504,
+          40
+        ],
+        "raw_text": "1x Glass ﬁlter kit (borosilicate) .... $420.00",
+        "ocr_confidence": 0.96,
+        "known_ocr_error": null
+      },
+      {
+        "block_id": "blk-04-subtotal",
+        "page": 1,
+        "bbox": [
+          48,
+          336,
+          260,
+          64
+        ],
+        "raw_text": "Sub-\ntotal: $420.00",
+        "ocr_confidence": 0.95,
+        "known_ocr_error": null
+      },
+      {
+        "block_id": "blk-05-tax",
+        "page": 1,
+        "bbox": [
+          48,
+          420,
+          280,
+          38
+        ],
+        "raw_text": "Tax (15.5%): $65.00",
+        "ocr_confidence": 0.97,
+        "known_ocr_error": null
+      },
+      {
+        "block_id": "blk-06-total",
+        "page": 1,
+        "bbox": [
+          48,
+          482,
+          504,
+          52
+        ],
+        "raw_text": "Total Due: $435.00",
+        "ocr_confidence": 0.81,
+        "known_ocr_error": "OCR digit confusion: scanned receipt prints '$485.00', captured OCR emitted '$435.00'."
+      },
+      {
+        "block_id": "blk-07-terms",
+        "page": 1,
+        "bbox": [
+          48,
+          562,
+          340,
+          38
+        ],
+        "raw_text": "Payment Terms: Net 30 days",
+        "ocr_confidence": 0.99,
+        "known_ocr_error": null
+      },
+      {
+        "block_id": "blk-08-footer",
+        "page": 1,
+        "bbox": null,
+        "raw_text": "Dispatch Note: Dock pickup at Warehouse Bay 4",
+        "ocr_confidence": 0.88,
+        "known_ocr_error": "OCR detector omitted bounding box (bbox=null); span must be marked unmapped rather than inventing geometry."
+      }
+    ]
+  },
+  "gold_transcript": {
+    "fixture_id": "ocr-to-evidence-receipt-v1",
+    "schema_version": "1.0",
+    "source_id": "receipt-northstar-0419",
+    "image_path": "fixtures/synthetic_receipt.svg",
+    "note": "Gold human transcript of the synthetic receipt image before OCR transcription mistakes.",
+    "text": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $485.00\nPayment Terms: Net 30 days\nDispatch Note: Dock pickup at Warehouse Bay 4\n",
+    "fields": {
+      "invoice_id": "INV-2026-0419",
+      "line_item": "Glass filter kit",
+      "subtotal": "Subtotal: $420.00",
+      "tax": "$65.00",
+      "total_due": "$485.00",
+      "payment_terms": "Net 30 days",
+      "warehouse_bay": "Warehouse Bay 4"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "case-01-exact-invoice-id",
+      "title": "Exact OCR block match (clean invoice ID)",
+      "category": "exact_ocr_mapping",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the invoice number?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_exact_box",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "exact",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 1015.85,
+      "provider_latency_ms": 56.6,
+      "tool_calls": 1,
+      "input_uncached_tokens": 134,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.02e-06,
+      "request_id": "req_aa0dea1bd24aa5a67843ed71",
+      "error": null,
+      "gold_answer": "INV-2026-0419",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 70,
+          "end": 83,
+          "text": "INV-2026-0419",
+          "acceptable_clause_start": 61,
+          "acceptable_clause_end": 83
+        }
+      ],
+      "label_notes": "1-to-1 verbatim OCR block; normalized offset, OCR block, and gold transcript all agree.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.9982266657095,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 70,
+            "end": 83,
+            "claimed_text": "INV-2026-0419",
+            "actual_slice": "INV-2026-0419",
+            "score": 0.9982266657095,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 3,
+              "start_col": 10,
+              "end_line": 3,
+              "end_col": 22
+            },
+            "utf8_byte_start": 72,
+            "utf8_byte_end": 85,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-02-invoice-meta",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    156,
+                    360,
+                    68
+                  ],
+                  "ocr_confidence": 0.98,
+                  "raw_start": 9,
+                  "raw_end": 22,
+                  "raw_slice": "INV-2026-0419",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 13,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-02-invoice-meta"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 0,
+            "end": 83,
+            "claimed_text": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419",
+            "actual_slice": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419",
+            "score": 0.9994342923164368,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 1,
+              "start_col": 1,
+              "end_line": 3,
+              "end_col": 22
+            },
+            "utf8_byte_start": 0,
+            "utf8_byte_end": 85,
+            "ocr_mapping": {
+              "location_status": "partial_unmapped",
+              "boxes": [
+                {
+                  "block_id": "blk-01-header",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    58,
+                    490,
+                    68
+                  ],
+                  "ocr_confidence": 0.99,
+                  "raw_start": 0,
+                  "raw_end": 51,
+                  "raw_slice": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-02-invoice-meta",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    156,
+                    360,
+                    68
+                  ],
+                  "ocr_confidence": 0.98,
+                  "raw_start": 0,
+                  "raw_end": 22,
+                  "raw_slice": "Invoice: INV-2026-0419",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [
+                "injected_block_separator",
+                "injected_page_marker"
+              ],
+              "exact_char_count": 73,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 10,
+              "block_ids": [
+                "blk-01-header",
+                "blk-02-invoice-meta"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-02-approx-ligature",
+      "title": "Approximate mapping via ligature expansion (U+FB01 -> fi)",
+      "category": "approximate_ligature",
+      "source_id": "receipt-northstar-0419",
+      "question": "Which lab item is listed on line 1?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_approximate_box",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "approximate",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 1061.63,
+      "provider_latency_ms": 51.5,
+      "tool_calls": 1,
+      "input_uncached_tokens": 138,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.14e-06,
+      "request_id": "req_ee2d3421df61467e9b6b2916",
+      "error": null,
+      "gold_answer": "Glass filter kit",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 104,
+          "end": 120,
+          "text": "Glass filter kit",
+          "acceptable_clause_start": 101,
+          "acceptable_clause_end": 148
+        }
+      ],
+      "label_notes": "Raw OCR contains U+FB01 ('ﬁ', 3 UTF-8 bytes, 1 code point) expanded to 'fi' (2 bytes, 2 code points). Offset is exact on normalized text and explicitly labelled approximate back to blk-03-item.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.9796698091454905,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 104,
+            "end": 135,
+            "claimed_text": "Glass filter kit (borosilicate)",
+            "actual_slice": "Glass filter kit (borosilicate)",
+            "score": 0.9796698091454905,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 5,
+              "start_col": 4,
+              "end_line": 5,
+              "end_col": 34
+            },
+            "utf8_byte_start": 106,
+            "utf8_byte_end": 137,
+            "ocr_mapping": {
+              "location_status": "approximate",
+              "boxes": [
+                {
+                  "block_id": "blk-03-item",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    260,
+                    504,
+                    40
+                  ],
+                  "ocr_confidence": 0.96,
+                  "raw_start": 3,
+                  "raw_end": 33,
+                  "raw_slice": "Glass ﬁlter kit (borosilicate)",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [
+                "ligature_expansion"
+              ],
+              "exact_char_count": 29,
+              "approximate_char_count": 2,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-03-item"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 101,
+            "end": 148,
+            "claimed_text": "1x Glass filter kit (borosilicate) .... $420.00",
+            "actual_slice": "1x Glass filter kit (borosilicate) .... $420.00",
+            "score": 0.9995802044868469,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 5,
+              "start_col": 1,
+              "end_line": 5,
+              "end_col": 47
+            },
+            "utf8_byte_start": 103,
+            "utf8_byte_end": 150,
+            "ocr_mapping": {
+              "location_status": "approximate",
+              "boxes": [
+                {
+                  "block_id": "blk-03-item",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    260,
+                    504,
+                    40
+                  ],
+                  "ocr_confidence": 0.96,
+                  "raw_start": 0,
+                  "raw_end": 46,
+                  "raw_slice": "1x Glass ﬁlter kit (borosilicate) .... $420.00",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [
+                "ligature_expansion"
+              ],
+              "exact_char_count": 45,
+              "approximate_char_count": 2,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-03-item"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-03-approx-dehyphenation",
+      "title": "Approximate mapping via line-wrap dehyphenation (Sub-\\ntotal -> Subtotal)",
+      "category": "approximate_dehyphenation",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the subtotal line amount?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_approximate_box",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "approximate",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 1043.03,
+      "provider_latency_ms": 51.1,
+      "tool_calls": 1,
+      "input_uncached_tokens": 135,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.05e-06,
+      "request_id": "req_815b205cb486f288a657b78b",
+      "error": null,
+      "gold_answer": "Subtotal: $420.00",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 149,
+          "end": 166,
+          "text": "Subtotal: $420.00",
+          "acceptable_clause_start": 149,
+          "acceptable_clause_end": 166
+        }
+      ],
+      "label_notes": "Raw OCR wraps 'Sub-\\ntotal: $420.00'; dehyphenation drops 2 code points so mapping back to blk-04-subtotal is explicitly labelled approximate.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.9941962505414592,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 159,
+            "end": 166,
+            "claimed_text": "$420.00",
+            "actual_slice": "$420.00",
+            "score": 0.9941962505414592,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 6,
+              "start_col": 11,
+              "end_line": 6,
+              "end_col": 17
+            },
+            "utf8_byte_start": 161,
+            "utf8_byte_end": 168,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-04-subtotal",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    336,
+                    260,
+                    64
+                  ],
+                  "ocr_confidence": 0.95,
+                  "raw_start": 12,
+                  "raw_end": 19,
+                  "raw_slice": "$420.00",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 7,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-04-subtotal"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 149,
+            "end": 166,
+            "claimed_text": "Subtotal: $420.00",
+            "actual_slice": "Subtotal: $420.00",
+            "score": 0.9996860027313232,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 6,
+              "start_col": 1,
+              "end_line": 6,
+              "end_col": 17
+            },
+            "utf8_byte_start": 151,
+            "utf8_byte_end": 168,
+            "ocr_mapping": {
+              "location_status": "approximate",
+              "boxes": [
+                {
+                  "block_id": "blk-04-subtotal",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    336,
+                    260,
+                    64
+                  ],
+                  "ocr_confidence": 0.95,
+                  "raw_start": 0,
+                  "raw_end": 19,
+                  "raw_slice": "Sub-\ntotal: $420.00",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [
+                "dehyphenation"
+              ],
+              "exact_char_count": 16,
+              "approximate_char_count": 1,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-04-subtotal"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-04-ocr-typo-visible",
+      "title": "Upstream OCR typo remains visible ($435.00 OCR vs $485.00 gold)",
+      "category": "ocr_upstream_typo",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the total amount due?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "ocr_upstream_typo",
+      "case_passed": false,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": false,
+      "right_evidence": false,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "exact",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 975.91,
+      "provider_latency_ms": 16.0,
+      "tool_calls": 1,
+      "input_uncached_tokens": 135,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.05e-06,
+      "request_id": "req_5511c87503736ccc01d1cb75",
+      "error": null,
+      "gold_answer": "$485.00",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 198,
+          "end": 205,
+          "text": "$435.00",
+          "acceptable_clause_start": 187,
+          "acceptable_clause_end": 205
+        }
+      ],
+      "label_notes": "Scanned receipt prints '$485.00', but upstream OCR emitted '$435.00'. A verbatim receipt against normalized OCR text passes slice validation and box mapping yet STILL fails gold-transcript comparison.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.999511789592937,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 198,
+            "end": 205,
+            "claimed_text": "$435.00",
+            "actual_slice": "$435.00",
+            "score": 0.999511789592937,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 8,
+              "start_col": 12,
+              "end_line": 8,
+              "end_col": 18
+            },
+            "utf8_byte_start": 200,
+            "utf8_byte_end": 207,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-06-total",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    482,
+                    504,
+                    52
+                  ],
+                  "ocr_confidence": 0.81,
+                  "raw_start": 11,
+                  "raw_end": 18,
+                  "raw_slice": "$435.00",
+                  "known_ocr_error": "OCR digit confusion: scanned receipt prints '$485.00', captured OCR emitted '$435.00'."
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 7,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-06-total"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 187,
+            "end": 205,
+            "claimed_text": "Total Due: $435.00",
+            "actual_slice": "Total Due: $435.00",
+            "score": 0.9990196228027344,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 8,
+              "start_col": 1,
+              "end_line": 8,
+              "end_col": 18
+            },
+            "utf8_byte_start": 189,
+            "utf8_byte_end": 207,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-06-total",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    482,
+                    504,
+                    52
+                  ],
+                  "ocr_confidence": 0.81,
+                  "raw_start": 0,
+                  "raw_end": 18,
+                  "raw_slice": "Total Due: $435.00",
+                  "known_ocr_error": "OCR digit confusion: scanned receipt prints '$485.00', captured OCR emitted '$435.00'."
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 18,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-06-total"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-05-unmapped-missing-box",
+      "title": "Unmapped geometry (bbox=null) marked unmapped without inventing a box",
+      "category": "unmapped_missing_bbox",
+      "source_id": "receipt-northstar-0419",
+      "question": "Which warehouse bay is listed in the dispatch note?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_unmapped_geometry",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "unmapped",
+      "mapped_box_count": 0,
+      "end_to_end_ms": 999.08,
+      "provider_latency_ms": 15.4,
+      "tool_calls": 1,
+      "input_uncached_tokens": 138,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.14e-06,
+      "request_id": "req_80f951b09dbeda08feaad5d3",
+      "error": null,
+      "gold_answer": "Warehouse Bay 4",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 263,
+          "end": 278,
+          "text": "Warehouse Bay 4",
+          "acceptable_clause_start": 233,
+          "acceptable_clause_end": 278
+        }
+      ],
+      "label_notes": "blk-08-footer has bbox=null; span is verified on normalized text and matches gold transcript, while box mapping stays explicitly unmapped (0 boxes invented).",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.7943235591822642,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 263,
+            "end": 278,
+            "claimed_text": "Warehouse Bay 4",
+            "actual_slice": "Warehouse Bay 4",
+            "score": 0.7943235591822642,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 10,
+              "start_col": 31,
+              "end_line": 10,
+              "end_col": 45
+            },
+            "utf8_byte_start": 265,
+            "utf8_byte_end": 280,
+            "ocr_mapping": {
+              "location_status": "unmapped",
+              "boxes": [],
+              "rules_applied": [
+                "missing_ocr_bbox"
+              ],
+              "exact_char_count": 0,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 15,
+              "block_ids": [
+                "blk-08-footer"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 233,
+            "end": 278,
+            "claimed_text": "Dispatch Note: Dock pickup at Warehouse Bay 4",
+            "actual_slice": "Dispatch Note: Dock pickup at Warehouse Bay 4",
+            "score": 0.9996768236160278,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 10,
+              "start_col": 1,
+              "end_line": 10,
+              "end_col": 45
+            },
+            "utf8_byte_start": 235,
+            "utf8_byte_end": 280,
+            "ocr_mapping": {
+              "location_status": "unmapped",
+              "boxes": [],
+              "rules_applied": [
+                "missing_ocr_bbox"
+              ],
+              "exact_char_count": 0,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 45,
+              "block_ids": [
+                "blk-08-footer"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-06-wrong-field-verbatim",
+      "title": "Valid verbatim OCR slice from WRONG field (Subtotal cited for Tax)",
+      "category": "valid_slice_wrong_evidence",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the tax amount?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_exact_box",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "exact",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 1017.62,
+      "provider_latency_ms": 15.0,
+      "tool_calls": 1,
+      "input_uncached_tokens": 134,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.02e-06,
+      "request_id": "req_3c8ab33f8cebdc287dea020f",
+      "error": null,
+      "gold_answer": "$65.00",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 180,
+          "end": 186,
+          "text": "$65.00",
+          "acceptable_clause_start": 167,
+          "acceptable_clause_end": 186
+        }
+      ],
+      "label_notes": "Question asks for Tax ($65.00). Fixture replay cites verbatim '$420.00' from Subtotal to show a valid OCR slice + valid box can still be wrong evidence.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.9992452408081204,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 180,
+            "end": 186,
+            "claimed_text": "$65.00",
+            "actual_slice": "$65.00",
+            "score": 0.9992452408081204,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 7,
+              "start_col": 14,
+              "end_line": 7,
+              "end_col": 19
+            },
+            "utf8_byte_start": 182,
+            "utf8_byte_end": 188,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-05-tax",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    420,
+                    280,
+                    38
+                  ],
+                  "ocr_confidence": 0.97,
+                  "raw_start": 13,
+                  "raw_end": 19,
+                  "raw_slice": "$65.00",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 6,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-05-tax"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 0,
+            "end": 205,
+            "claimed_text": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $435.00",
+            "actual_slice": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $435.00",
+            "score": 0.9993315935134888,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 1,
+              "start_col": 1,
+              "end_line": 8,
+              "end_col": 18
+            },
+            "utf8_byte_start": 0,
+            "utf8_byte_end": 207,
+            "ocr_mapping": {
+              "location_status": "partial_unmapped",
+              "boxes": [
+                {
+                  "block_id": "blk-01-header",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    58,
+                    490,
+                    68
+                  ],
+                  "ocr_confidence": 0.99,
+                  "raw_start": 0,
+                  "raw_end": 51,
+                  "raw_slice": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-02-invoice-meta",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    156,
+                    360,
+                    68
+                  ],
+                  "ocr_confidence": 0.98,
+                  "raw_start": 0,
+                  "raw_end": 39,
+                  "raw_slice": "Invoice: INV-2026-0419\nDate: 2026-04-19",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-03-item",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    260,
+                    504,
+                    40
+                  ],
+                  "ocr_confidence": 0.96,
+                  "raw_start": 0,
+                  "raw_end": 46,
+                  "raw_slice": "1x Glass ﬁlter kit (borosilicate) .... $420.00",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-04-subtotal",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    336,
+                    260,
+                    64
+                  ],
+                  "ocr_confidence": 0.95,
+                  "raw_start": 0,
+                  "raw_end": 19,
+                  "raw_slice": "Sub-\ntotal: $420.00",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-05-tax",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    420,
+                    280,
+                    38
+                  ],
+                  "ocr_confidence": 0.97,
+                  "raw_start": 0,
+                  "raw_end": 19,
+                  "raw_slice": "Tax (15.5%): $65.00",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-06-total",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    482,
+                    504,
+                    52
+                  ],
+                  "ocr_confidence": 0.81,
+                  "raw_start": 0,
+                  "raw_end": 18,
+                  "raw_slice": "Total Due: $435.00",
+                  "known_ocr_error": "OCR digit confusion: scanned receipt prints '$485.00', captured OCR emitted '$435.00'."
+                }
+              ],
+              "rules_applied": [
+                "dehyphenation",
+                "injected_block_separator",
+                "injected_page_marker",
+                "ligature_expansion"
+              ],
+              "exact_char_count": 188,
+              "approximate_char_count": 3,
+              "unmapped_char_count": 14,
+              "block_ids": [
+                "blk-01-header",
+                "blk-02-invoice-meta",
+                "blk-03-item",
+                "blk-04-subtotal",
+                "blk-05-tax",
+                "blk-06-total"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-07-digest-mismatch",
+      "title": "Submitted normalized-text SHA-256 mismatch (rejected before box mapping)",
+      "category": "identity_mismatch",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the receipt date?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_exact_box",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "exact",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 1008.86,
+      "provider_latency_ms": 15.6,
+      "tool_calls": 1,
+      "input_uncached_tokens": 134,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.02e-06,
+      "request_id": "req_00dca62edb25cf218e50df10",
+      "error": null,
+      "gold_answer": "2026-04-19",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 90,
+          "end": 100,
+          "text": "2026-04-19",
+          "acceptable_clause_start": 84,
+          "acceptable_clause_end": 100
+        }
+      ],
+      "label_notes": "Fixture replay supplies a stale normalized-text SHA-256 digest; verifier rejects receipt before trusting offsets or drawing boxes.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.989749259922402,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 90,
+            "end": 100,
+            "claimed_text": "2026-04-19",
+            "actual_slice": "2026-04-19",
+            "score": 0.989749259922402,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 4,
+              "start_col": 7,
+              "end_line": 4,
+              "end_col": 16
+            },
+            "utf8_byte_start": 92,
+            "utf8_byte_end": 102,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-02-invoice-meta",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    156,
+                    360,
+                    68
+                  ],
+                  "ocr_confidence": 0.98,
+                  "raw_start": 29,
+                  "raw_end": 39,
+                  "raw_slice": "2026-04-19",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 10,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-02-invoice-meta"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 84,
+            "end": 100,
+            "claimed_text": "Date: 2026-04-19",
+            "actual_slice": "Date: 2026-04-19",
+            "score": 0.987296462059021,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 4,
+              "start_col": 1,
+              "end_line": 4,
+              "end_col": 16
+            },
+            "utf8_byte_start": 86,
+            "utf8_byte_end": 102,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-02-invoice-meta",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    156,
+                    360,
+                    68
+                  ],
+                  "ocr_confidence": 0.98,
+                  "raw_start": 23,
+                  "raw_end": 39,
+                  "raw_slice": "Date: 2026-04-19",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 16,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-02-invoice-meta"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    },
+    {
+      "case_id": "case-08-correct-abstention",
+      "title": "Unanswerable question (correct abstention)",
+      "category": "correct_abstention",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the PO approval manager's phone number?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "abstain",
+      "outcome": "correct_abstention",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": null,
+      "right_evidence_ocr": null,
+      "matches_gold_transcript": null,
+      "right_evidence": null,
+      "abstained": true,
+      "right_abstention": true,
+      "location_status": null,
+      "mapped_box_count": 0,
+      "end_to_end_ms": 1001.4,
+      "provider_latency_ms": 13.9,
+      "tool_calls": 1,
+      "input_uncached_tokens": 138,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.14e-06,
+      "request_id": "req_c10961890100ad1a9459f7da",
+      "error": null,
+      "gold_answer": null,
+      "expected_spans": [],
+      "label_notes": "PO approval manager phone number is absent from receipt; abstention is the only correct result.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "abstained",
+        "confidence": 0.9929702845306507,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": true,
+        "valid_slice": null,
+        "spans": [],
+        "evidence_spans": [],
+        "raw_api_status": "insufficient",
+        "diagnostics": {
+          "raw_api_status": "insufficient"
+        }
+      }
+    },
+    {
+      "case_id": "case-09-false-abstention",
+      "title": "Answerable question wrongly abstained (recall failure)",
+      "category": "false_abstention",
+      "source_id": "receipt-northstar-0419",
+      "question": "What are the payment terms?",
+      "arm": "lanius-live",
+      "mode": "live",
+      "model": "osp-gen1",
+      "version": "0.1.0",
+      "expected_outcome": "answer",
+      "outcome": "verified_exact_box",
+      "case_passed": true,
+      "identity_valid": true,
+      "identity_error": null,
+      "valid_span": true,
+      "right_evidence_ocr": true,
+      "matches_gold_transcript": true,
+      "right_evidence": true,
+      "abstained": false,
+      "right_abstention": null,
+      "location_status": "exact",
+      "mapped_box_count": 1,
+      "end_to_end_ms": 980.95,
+      "provider_latency_ms": 19.3,
+      "tool_calls": 1,
+      "input_uncached_tokens": 134,
+      "input_cached_tokens": null,
+      "output_tokens": null,
+      "selector_tokens": null,
+      "measured_cost": 4.02e-06,
+      "request_id": "req_73af0bdca7a644b298df5b47",
+      "error": null,
+      "gold_answer": "Net 30 days",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 221,
+          "end": 232,
+          "text": "Net 30 days",
+          "acceptable_clause_start": 206,
+          "acceptable_clause_end": 232
+        }
+      ],
+      "label_notes": "Payment terms are clearly present in blk-07-terms; false abstention fails recall.",
+      "receipt": {
+        "source_id": "receipt-northstar-0419",
+        "claimed_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "actual_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+        "status": "answered",
+        "confidence": 0.9933932263908889,
+        "identity_valid": true,
+        "identity_error": null,
+        "abstained": false,
+        "valid_slice": true,
+        "spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 221,
+            "end": 232,
+            "claimed_text": "Net 30 days",
+            "actual_slice": "Net 30 days",
+            "score": 0.9933932263908889,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 9,
+              "start_col": 16,
+              "end_line": 9,
+              "end_col": 26
+            },
+            "utf8_byte_start": 223,
+            "utf8_byte_end": 234,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-07-terms",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    562,
+                    340,
+                    38
+                  ],
+                  "ocr_confidence": 0.99,
+                  "raw_start": 15,
+                  "raw_end": 26,
+                  "raw_slice": "Net 30 days",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 11,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-07-terms"
+              ]
+            }
+          }
+        ],
+        "evidence_spans": [
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 0,
+            "end": 205,
+            "claimed_text": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $435.00",
+            "actual_slice": "[PAGE 1]\nNORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $435.00",
+            "score": 0.999243974685669,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 1,
+              "start_col": 1,
+              "end_line": 8,
+              "end_col": 18
+            },
+            "utf8_byte_start": 0,
+            "utf8_byte_end": 207,
+            "ocr_mapping": {
+              "location_status": "partial_unmapped",
+              "boxes": [
+                {
+                  "block_id": "blk-01-header",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    58,
+                    490,
+                    68
+                  ],
+                  "ocr_confidence": 0.99,
+                  "raw_start": 0,
+                  "raw_end": 51,
+                  "raw_slice": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-02-invoice-meta",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    156,
+                    360,
+                    68
+                  ],
+                  "ocr_confidence": 0.98,
+                  "raw_start": 0,
+                  "raw_end": 39,
+                  "raw_slice": "Invoice: INV-2026-0419\nDate: 2026-04-19",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-03-item",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    260,
+                    504,
+                    40
+                  ],
+                  "ocr_confidence": 0.96,
+                  "raw_start": 0,
+                  "raw_end": 46,
+                  "raw_slice": "1x Glass ﬁlter kit (borosilicate) .... $420.00",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-04-subtotal",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    336,
+                    260,
+                    64
+                  ],
+                  "ocr_confidence": 0.95,
+                  "raw_start": 0,
+                  "raw_end": 19,
+                  "raw_slice": "Sub-\ntotal: $420.00",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-05-tax",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    420,
+                    280,
+                    38
+                  ],
+                  "ocr_confidence": 0.97,
+                  "raw_start": 0,
+                  "raw_end": 19,
+                  "raw_slice": "Tax (15.5%): $65.00",
+                  "known_ocr_error": null
+                },
+                {
+                  "block_id": "blk-06-total",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    482,
+                    504,
+                    52
+                  ],
+                  "ocr_confidence": 0.81,
+                  "raw_start": 0,
+                  "raw_end": 18,
+                  "raw_slice": "Total Due: $435.00",
+                  "known_ocr_error": "OCR digit confusion: scanned receipt prints '$485.00', captured OCR emitted '$435.00'."
+                }
+              ],
+              "rules_applied": [
+                "dehyphenation",
+                "injected_block_separator",
+                "injected_page_marker",
+                "ligature_expansion"
+              ],
+              "exact_char_count": 188,
+              "approximate_char_count": 3,
+              "unmapped_char_count": 14,
+              "block_ids": [
+                "blk-01-header",
+                "blk-02-invoice-meta",
+                "blk-03-item",
+                "blk-04-subtotal",
+                "blk-05-tax",
+                "blk-06-total"
+              ]
+            }
+          },
+          {
+            "source_id": "receipt-northstar-0419",
+            "start": 206,
+            "end": 232,
+            "claimed_text": "Payment Terms: Net 30 days",
+            "actual_slice": "Payment Terms: Net 30 days",
+            "score": 0.999243974685669,
+            "bounds_valid": true,
+            "verbatim_match": true,
+            "valid_slice": true,
+            "error": null,
+            "line_range": {
+              "start_line": 9,
+              "start_col": 1,
+              "end_line": 9,
+              "end_col": 26
+            },
+            "utf8_byte_start": 208,
+            "utf8_byte_end": 234,
+            "ocr_mapping": {
+              "location_status": "exact",
+              "boxes": [
+                {
+                  "block_id": "blk-07-terms",
+                  "page": 1,
+                  "bbox": [
+                    48,
+                    562,
+                    340,
+                    38
+                  ],
+                  "ocr_confidence": 0.99,
+                  "raw_start": 0,
+                  "raw_end": 26,
+                  "raw_slice": "Payment Terms: Net 30 days",
+                  "known_ocr_error": null
+                }
+              ],
+              "rules_applied": [],
+              "exact_char_count": 26,
+              "approximate_char_count": 0,
+              "unmapped_char_count": 0,
+              "block_ids": [
+                "blk-07-terms"
+              ]
+            }
+          }
+        ],
+        "raw_api_status": "answered",
+        "diagnostics": {
+          "raw_api_status": "answered"
+        }
+      }
+    }
+  ]
+}

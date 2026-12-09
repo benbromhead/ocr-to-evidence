@@ -2,7 +2,20 @@
 
 A zero-runtime-dependency Python verifier and interactive static web workbench showing the exact provenance boundary between scanned OCR blocks, normalized text sent to an extractor, and gold human transcripts.
 
-**Live Static Demo:** <https://benbromhead.github.io/ocr-to-evidence/> — interactive receipt overlay and normalization playground running the offline synthetic fixture replay directly in your browser (no backend or live API calls).
+**Live Static Demo:** <https://benbromhead.github.io/ocr-to-evidence/> — interactive receipt overlay and normalization playground featuring the archived live `osp-gen1` run with a toggle to the offline synthetic fixture replay (no backend or browser API calls).
+
+## Live `osp-gen1` Run (2026-12-09)
+
+Measured results from `python -m demo ocr-boundary --mode live --max-calls 12` against Lanius `osp-gen1` with `return_evidence=true` (full capture in [`examples/live_osp_gen1_output.txt`](examples/live_osp_gen1_output.txt), [`examples/live_osp_gen1_report.json`](examples/live_osp_gen1_report.json), and [`examples/live_osp_gen1_overlay.html`](examples/live_osp_gen1_overlay.html)):
+
+| Metric | Live `osp-gen1` Result |
+| --- | --- |
+| Overall passed (gold transcript) | **8/9** (identity valid 9/9, rejected 0) |
+| Valid normalized slices | **8/8** (0 wrong-field citations) |
+| OCR-text vs. Gold recall | OCR-text **8/8** · Gold transcript **7/8** (`case-04` upstream OCR typo `$435.00` vs `$485.00` remains visibly flagged) |
+| OCR box translation | `exact=5`, `approximate=2` (`case-02` ligature + `case-03` dehyphenated `Subtotal: $420.00`), `unmapped=1` (`0` boxes invented) |
+| Unanswerable abstention | **1/1** (`case-08`) |
+| Measured billing | **1,220** input tokens · **$0.000037** (`152.5` tokens/success) |
 
 ## What It Checks
 

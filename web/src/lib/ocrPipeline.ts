@@ -153,6 +153,7 @@ export interface ReceiptVerification {
   abstained: boolean;
   valid_slice: boolean | null;
   spans: SpanVerification[];
+  evidence_spans?: SpanVerification[];
 }
 
 export interface CaseInput {
@@ -216,6 +217,11 @@ export interface CaseResult {
   expected_spans: ExpectedSpan[];
   label_notes: string;
   receipt: ReceiptVerification;
+  end_to_end_ms?: number | null;
+  provider_latency_ms?: number | null;
+  input_uncached_tokens?: number | null;
+  measured_cost?: number | null;
+  request_id?: string | null;
 }
 
 export interface SummaryMetrics {
@@ -239,8 +245,11 @@ export interface SummaryMetrics {
   unmapped_span_count: number;
   invented_box_count: number;
   overall_passed_count: number;
-  total_input_tokens: null;
-  total_cost_usd: null;
+  total_input_tokens: number | null;
+  total_cost_usd: number | null;
+  tokens_per_success?: number | null;
+  avg_provider_latency_ms?: number | null;
+  avg_e2e_ms?: number | null;
 }
 
 function isLetter(ch: string): boolean {

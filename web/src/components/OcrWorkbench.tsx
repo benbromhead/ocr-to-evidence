@@ -79,12 +79,14 @@ function outcomeBadge(outcome: CaseOutcome): { label: string; className: string 
 
 function KpiStrip({
   summary,
+  isLive,
   rawCp,
   rawBytes,
   normCp,
   normBytes,
 }: {
   summary: SummaryMetrics;
+  isLive: boolean;
   rawCp: number;
   rawBytes: number;
   normCp: number;
@@ -94,19 +96,22 @@ function KpiStrip({
     {
       label: "Overall Passed (Gold)",
       value: `${summary.overall_passed_count} / ${summary.total_cases}`,
-      detail: `Identity ${summary.identity_valid_count}/${summary.total_cases} · 1 SHA reject`,
+      detail: `Identity ${summary.identity_valid_count}/${summary.total_cases} · ${summary.identity_mismatch_count} SHA reject`,
       accent: "border-l-emerald-500",
     },
     {
       label: "OCR vs Gold Recall",
-      value: `${summary.ocr_evidence_correct_count}/8 · ${summary.gold_evidence_correct_count}/8`,
-      detail: `${summary.ocr_upstream_typo_count} OCR typo ($435 vs $485) · 1 false abst.`,
+      value: `${summary.ocr_evidence_correct_count}/${summary.answerable_cases} · ${summary.gold_evidence_correct_count}/${summary.answerable_cases}`,
+      detail: `${summary.ocr_upstream_typo_count} OCR typo ($435 vs $485) · ${summary.false_abstention_count} false abst.`,
       accent: "border-l-rose-500",
     },
     {
       label: "Valid Normalized Slices",
       value: `${summary.valid_slice_count} / ${summary.cited_cases}`,
-      detail: `${summary.valid_slice_wrong_evidence_count} valid-slice wrong-field ($420 for Tax)`,
+      detail:
+        summary.valid_slice_wrong_evidence_count > 0
+          ? `${summary.valid_slice_wrong_evidence_count} valid-slice wrong-field ($420 for Tax)`
+          : "0 wrong-field citations · 1/1 abstention",
       accent: "border-l-indigo-500",
     },
     {
@@ -115,12 +120,19 @@ function KpiStrip({
       detail: `${summary.invented_box_count} boxes invented · null stays unmapped`,
       accent: "border-l-amber-500",
     },
-    {
-      label: "Raw → Normalized Shift",
-      value: `${rawCp} → ${normCp} cp`,
-      detail: `${rawBytes} → ${normBytes} B · tokens/cost: N/A`,
-      accent: "border-l-teal-500",
-    },
+    isLive && summary.total_input_tokens != null
+      ? {
+          label: "Measured Live Billing",
+          value: `${summary.total_input_tokens.toLocaleString()} tok · $${(summary.total_cost_usd ?? 0).toFixed(6)}`,
+          detail: `${summary.avg_provider_latency_ms ?? 0}ms avg prov · ${summary.avg_e2e_ms ?? 0}ms e2e · ${rawCp}→${normCp} cp`,
+          accent: "border-l-teal-500",
+        }
+      : {
+          label: "Raw → Normalized Shift",
+          value: `${rawCp} → ${normCp} cp`,
+          detail: `${rawBytes} → ${normBytes} B · tokens/cost: N/A`,
+          accent: "border-l-teal-500",
+        },
   ];
 
   return (
@@ -152,13 +164,26 @@ export function OcrWorkbench({
   const activeCase =
     bundle.cases.find((c) => c.case_id === selectedCaseId) ?? bundle.cases[0];
   const firstSpan = activeCase.receipt.spans[0] ?? null;
-  const mapping = firstSpan?.ocr_mapping ?? null;
+  const coveringEvidenceMapping =
+    firstSpan &&
+    activeCase.location_status &&
+    firstSpan.ocr_mapping &&
+    firstSpan.ocr_mapping.location_status !== activeCase.location_status
+      ? (activeCase.receipt.evidence_spans ?? []).find(
+          (ev) =>
+            ev.valid_slice &&
+            ev.ocr_mapping &&
+            ev.ocr_mapping.location_status === activeCase.location_status,
+        )?.ocr_mapping ?? null
+      : null;
+  const mapping = coveringEvidenceMapping ?? firstSpan?.ocr_mapping ?? null;
 
   return (
     <div className="flex flex-col gap-3">
       {/* Row 1: KPI Strip */}
       <KpiStrip
         summary={bundle.summary}
+        isLive={bundle.isLive}
         rawCp={bundle.document.raw_total_codepoints}
         rawBytes={bundle.document.raw_total_utf8_bytes}
         normCp={bundle.document.normalized_codepoints}

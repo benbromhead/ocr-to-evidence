@@ -97,7 +97,7 @@ def extract_live(
         ],
         "model": model,
         "effort": effort,
-        "return_evidence": False,
+        "return_evidence": True,
     }
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(
@@ -176,20 +176,54 @@ def extract_live(
     measured_cost = round(amount_nano / 1e9, 9) if isinstance(amount_nano, (int, float)) else None
     provider_latency = diagnostics.get("latency_ms")
 
+    api_status = str(data.get("status", "unknown"))
+    raw_spans = list(data.get("spans") or [])
+    raw_evidence = list(data.get("evidence") or [])
+    req_id = data.get("request_id")
+    diag_notes: dict[str, Any] = {"raw_api_status": api_status}
+    error_msg: str | None = None
+
+    if api_status in {"empty", "insufficient", "abstained"}:
+        norm_status = "abstained"
+        if raw_spans:
+            diag_notes["note"] = (
+                f"API returned status={api_status!r} with {len(raw_spans)} trailing "
+                "low-confidence span(s); treated as abstained."
+            )
+            diag_notes["ignored_low_confidence_span_count"] = len(raw_spans)
+        answer_spans: list[dict[str, Any]] = []
+    elif api_status in {"answered", "partial"}:
+        if not raw_spans:
+            norm_status = "error"
+            answer_spans = []
+            error_msg = (
+                f"Unexpected API status={api_status!r} with 0 spans (request_id={req_id})"
+            )
+        else:
+            norm_status = api_status
+            answer_spans = raw_spans
+    else:
+        norm_status = "error"
+        answer_spans = []
+        error_msg = f"Unexpected API status={api_status!r} (request_id={req_id})"
+
     receipt = {
         "source_id": doc.source_id,
         "text_sha256": submitted_sha,
-        "status": data.get("status", "unknown"),
+        "status": norm_status,
+        "raw_api_status": api_status,
         "confidence": data.get("confidence"),
-        "spans": list(data.get("spans") or []),
+        "spans": answer_spans,
+        "evidence_spans": raw_evidence,
+        "diagnostics": diag_notes,
     }
     return LiveExtractionResponse(
         receipt=receipt,
-        request_id=data.get("request_id"),
+        request_id=req_id,
         model=data.get("model", model),
         end_to_end_ms=elapsed_ms,
         provider_latency_ms=float(provider_latency) if isinstance(provider_latency, (int, float)) else None,
         input_uncached_tokens=int(input_tokens) if isinstance(input_tokens, int) else None,
         measured_cost_usd=measured_cost,
-        error=None,
+        error=error_msg,
     )

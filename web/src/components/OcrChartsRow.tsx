@@ -237,7 +237,7 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
           border: { display: false },
           title: {
             display: true,
-            text: `Fixture Cases (n = ${cases.length}) — OCR Recall 5/8 vs Gold Recall 4/8`,
+            text: `Cases (n = ${cases.length}) — OCR Recall ${summary.ocr_evidence_correct_count}/${summary.answerable_cases} vs Gold Recall ${summary.gold_evidence_correct_count}/${summary.answerable_cases}`,
             color: "#64748b",
             font: { size: 10.5, weight: 600 },
           },
@@ -250,7 +250,7 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
         },
       },
     }),
-    [cases.length],
+    [cases.length, summary.ocr_evidence_correct_count, summary.gold_evidence_correct_count, summary.answerable_cases],
   );
 
   return (
@@ -266,8 +266,8 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
             </h2>
             <p className="text-[11px] text-slate-500">
               {leftView === "boxes"
-                ? "exact=3 · approximate=2 · unmapped=1 · 0 boxes ever fabricated for null bbox"
-                : "Raw 263 cp (267 B) → Normalized 279 cp (281 B) via [PAGE 1], ligatures, dehyphenation"}
+                ? `exact=${summary.exact_box_count} · approximate=${summary.approximate_box_count} · unmapped=${summary.unmapped_span_count} · ${summary.invented_box_count} boxes ever fabricated for null bbox`
+                : `Raw ${document.raw_total_codepoints} cp (${document.raw_total_utf8_bytes} B) → Normalized ${document.normalized_codepoints} cp (${document.normalized_utf8_bytes} B) via [PAGE 1], ligatures, dehyphenation`}
             </p>
           </div>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[10.5px] font-medium">
@@ -310,7 +310,7 @@ export function OcrChartsRow({ document, cases, summary }: OcrChartsRowProps) {
             OCR-Text vs Gold Transcript Scoring Breakdown (9 Cases)
           </h2>
           <p className="text-[11px] text-slate-500">
-            OCR-text recall 5/8 vs Gold recall 4/8 — upstream OCR typo ($435 vs $485) stays visible
+            OCR-text recall {summary.ocr_evidence_correct_count}/{summary.answerable_cases} vs Gold recall {summary.gold_evidence_correct_count}/{summary.answerable_cases} — upstream OCR typo ($435 vs $485) stays visible
           </p>
         </div>
         <div className="h-[156px] w-full">

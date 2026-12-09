@@ -178,3 +178,180 @@ def test_common_metric_fields_present_with_nulls_in_fixture_mode() -> None:
         assert required.issubset(c.keys())
         assert c["input_uncached_tokens"] is None
         assert c["measured_cost"] is None
+
+
+def test_atomic_span_and_return_evidence_scoring_preserves_typo_and_wrong_field() -> None:
+    from demo.scoring import score_case
+
+    doc, _, _, cases, labels, _ = load_fixtures()
+    docs = {doc.source_id: doc}
+    case_by_id = {c["case_id"]: c for c in cases}
+
+    # 1. case-03 with atomic '$420.00' + wider evidence 'Subtotal: $420.00' -> PASS + approximate box
+    sub_full = "Subtotal: $420.00"
+    sub_full_start = doc.text.index(sub_full)
+    amt_420 = "$420.00"
+    amt_420_start = doc.text.index(amt_420, sub_full_start)
+    ver_c3_ev = verify_receipt(
+        {
+            "source_id": doc.source_id,
+            "text_sha256": doc.text_sha256,
+            "status": "answered",
+            "spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": amt_420_start,
+                    "end": amt_420_start + len(amt_420),
+                    "text": amt_420,
+                    "score": 0.99,
+                }
+            ],
+            "evidence_spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": sub_full_start,
+                    "end": sub_full_start + len(sub_full),
+                    "text": sub_full,
+                    "score": 0.99,
+                }
+            ],
+        },
+        docs,
+        expected_source_id=doc.source_id,
+    )
+    assert ver_c3_ev.valid_slice is True
+    assert len(ver_c3_ev.evidence_spans) == 1
+    assert ver_c3_ev.evidence_spans[0].valid_slice is True
+    res_c3_ev = score_case(
+        case_by_id["case-03-approx-dehyphenation"],
+        labels["case-03-approx-dehyphenation"],
+        ver_c3_ev,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+    )
+    assert res_c3_ev.case_passed is True
+    assert res_c3_ev.right_evidence_ocr is True
+    assert res_c3_ev.matches_gold_transcript is True
+    assert res_c3_ev.location_status == "approximate"
+    assert res_c3_ev.outcome == "verified_approximate_box"
+
+    # 2. case-03 with atomic '$420.00' alone (no evidence_spans) -> STILL PASSES gold value check
+    ver_c3_atomic = verify_receipt(
+        {
+            "source_id": doc.source_id,
+            "text_sha256": doc.text_sha256,
+            "status": "answered",
+            "spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": amt_420_start,
+                    "end": amt_420_start + len(amt_420),
+                    "text": amt_420,
+                }
+            ],
+        },
+        docs,
+        expected_source_id=doc.source_id,
+    )
+    res_c3_atomic = score_case(
+        case_by_id["case-03-approx-dehyphenation"],
+        labels["case-03-approx-dehyphenation"],
+        ver_c3_atomic,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+    )
+    assert res_c3_atomic.case_passed is True
+    assert res_c3_atomic.matches_gold_transcript is True
+
+    # 3. NEGATIVE: case-03 with label-only substring 'Subtotal' (missing '$420.00') STILL FAILS
+    ver_c3_label_only = verify_receipt(
+        {
+            "source_id": doc.source_id,
+            "text_sha256": doc.text_sha256,
+            "status": "answered",
+            "spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": sub_full_start,
+                    "end": sub_full_start + len("Subtotal"),
+                    "text": "Subtotal",
+                }
+            ],
+        },
+        docs,
+        expected_source_id=doc.source_id,
+    )
+    res_c3_label_only = score_case(
+        case_by_id["case-03-approx-dehyphenation"],
+        labels["case-03-approx-dehyphenation"],
+        ver_c3_label_only,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+    )
+    assert res_c3_label_only.matches_gold_transcript is False
+    assert res_c3_label_only.case_passed is False
+
+    # 4. NEGATIVE: case-04 upstream OCR typo ($435.00 vs $485.00) STILL FAILS even with evidence_spans
+    tot_full = "Total Due: $435.00"
+    tot_full_start = doc.text.index(tot_full)
+    amt_435 = "$435.00"
+    amt_435_start = doc.text.index(amt_435, tot_full_start)
+    ver_c4 = verify_receipt(
+        {
+            "source_id": doc.source_id,
+            "text_sha256": doc.text_sha256,
+            "status": "answered",
+            "spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": amt_435_start,
+                    "end": amt_435_start + len(amt_435),
+                    "text": amt_435,
+                }
+            ],
+            "evidence_spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": tot_full_start,
+                    "end": tot_full_start + len(tot_full),
+                    "text": tot_full,
+                }
+            ],
+        },
+        docs,
+        expected_source_id=doc.source_id,
+    )
+    res_c4 = score_case(
+        case_by_id["case-04-ocr-typo-visible"],
+        labels["case-04-ocr-typo-visible"],
+        ver_c4,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+    )
+    assert res_c4.right_evidence_ocr is True
+    assert res_c4.matches_gold_transcript is False
+    assert res_c4.case_passed is False
+    assert res_c4.outcome == "ocr_upstream_typo"
+
+    # 5. NEGATIVE: case-06 wrong field (Subtotal '$420.00' cited for Tax '$65.00') STILL FAILS
+    res_c6_wrong = score_case(
+        case_by_id["case-06-wrong-field-verbatim"],
+        labels["case-06-wrong-field-verbatim"],
+        ver_c3_ev,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+    )
+    assert res_c6_wrong.valid_span is True
+    assert res_c6_wrong.right_evidence_ocr is False
+    assert res_c6_wrong.case_passed is False
+    assert res_c6_wrong.outcome == "valid_slice_wrong_evidence"

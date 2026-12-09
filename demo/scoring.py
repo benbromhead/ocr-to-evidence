@@ -75,14 +75,54 @@ def _span_matches_expected(span: SpanVerification, expected: dict[str, Any]) -> 
     return within_clause and overlaps_target
 
 
-def _matches_gold_answer(spans: list[SpanVerification], gold_answer: str | None) -> bool:
+def _matches_gold_answer(
+    spans: list[SpanVerification],
+    gold_answer: str | None,
+    *,
+    evidence_spans: list[SpanVerification] | None = None,
+    expected_spans: list[dict[str, Any]] | None = None,
+) -> bool:
     if gold_answer is None:
         return False
     target = gold_answer.strip()
+    value_part = target.split(":", 1)[1].strip() if ":" in target else ""
+
     for sp in spans:
-        if sp.valid_slice and sp.actual_slice is not None:
-            if target in sp.actual_slice or sp.actual_slice.strip() == target:
-                return True
+        if not sp.valid_slice or sp.actual_slice is None:
+            continue
+        actual = sp.actual_slice.strip()
+        if target in sp.actual_slice or actual == target:
+            return True
+
+        # Atomic-span containment for label-prefixed gold answers (e.g., '$420.00' inside
+        # 'Subtotal: $420.00') while rejecting mismatched values ('$435.00' != '$485.00')
+        # or label-only substrings ('Subtotal').
+        span_in_expected = (
+            any(_span_matches_expected(sp, exp) for exp in expected_spans)
+            if expected_spans
+            else True
+        )
+        if not span_in_expected:
+            continue
+
+        if value_part and (value_part in actual or actual == value_part):
+            return True
+
+        if evidence_spans:
+            for ev in evidence_spans:
+                if (
+                    ev.valid_slice
+                    and ev.actual_slice is not None
+                    and ev.source_id == sp.source_id
+                    and ev.start <= sp.start
+                    and sp.end <= ev.end
+                    and target in ev.actual_slice
+                ):
+                    if value_part:
+                        if value_part in actual or actual == value_part:
+                            return True
+                    elif len(actual) >= 3 and actual in target:
+                        return True
     return False
 
 
@@ -116,6 +156,28 @@ def score_case(
         if verification.spans and verification.spans[0].ocr_mapping is not None
         else None
     )
+    # If return_evidence=True returned a wider validated evidence span covering the atomic
+    # answer span (e.g., 'Subtotal: $420.00' covering '$420.00' across dehyphenated 'Sub-\ntotal'),
+    # surface the wider span's non-exact OCR mapping so normalization uncertainty stays explicit.
+    if (
+        first_mapping is not None
+        and first_mapping.get("location_status") == "exact"
+        and verification.spans
+        and verification.evidence_spans
+    ):
+        sp0 = verification.spans[0]
+        for ev in verification.evidence_spans:
+            if (
+                ev.valid_slice
+                and ev.ocr_mapping is not None
+                and ev.source_id == sp0.source_id
+                and ev.start <= sp0.start
+                and sp0.end <= ev.end
+                and (not expected_spans or any(_span_matches_expected(ev, exp) for exp in expected_spans))
+                and ev.ocr_mapping.get("location_status") in {"approximate", "partial_unmapped", "unmapped"}
+            ):
+                first_mapping = ev.ocr_mapping
+                break
     location_status = first_mapping["location_status"] if first_mapping else None
     mapped_box_count = len(first_mapping["boxes"]) if first_mapping else 0
 
@@ -166,7 +228,12 @@ def score_case(
                 for sp in verification.spans
                 for exp in expected_spans
             )
-            gold_ok = _matches_gold_answer(verification.spans, gold_answer)
+            gold_ok = _matches_gold_answer(
+                verification.spans,
+                gold_answer,
+                evidence_spans=verification.evidence_spans,
+                expected_spans=expected_spans,
+            )
             right_evidence_ocr = matched_ocr
             matches_gold = gold_ok
 

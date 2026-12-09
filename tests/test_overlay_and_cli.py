@@ -163,6 +163,7 @@ def test_extract_live_mocked_request_and_error_redaction() -> None:
     assert captured["url"] == "https://api.lanius.ai/v1/extract"
     assert captured["headers"]["Authorization"] == "Bearer live-secret-token"
     assert captured["payload"]["sources"][0]["text"] == doc.text
+    assert captured["payload"]["return_evidence"] is True
     assert res.error is None
     assert res.input_uncached_tokens == 95
     assert res.measured_cost_usd == 0.00000285
@@ -189,3 +190,112 @@ def test_extract_live_mocked_request_and_error_redaction() -> None:
     assert err_res.error is not None
     assert secret not in err_res.error
     assert "[REDACTED]" in err_res.error
+
+
+def test_extract_live_return_evidence_and_empty_with_trailing_span() -> None:
+    from demo.receipt import verify_receipt
+    from demo.scoring import score_case
+
+    doc, _, _, cases, labels, _ = load_fixtures()
+    docs = {doc.source_id: doc}
+    case_by_id = {c["case_id"]: c for c in cases}
+
+    # 1. status="empty" WITH a trailing low-confidence span -> gracefully abstained
+    empty_tail_body = json.dumps(
+        {
+            "request_id": "req_ocr_empty_tail",
+            "model": "osp-gen1",
+            "status": "empty",
+            "confidence": 0.02,
+            "spans": [
+                {
+                    "source_id": doc.source_id,
+                    "start": 0,
+                    "end": 8,
+                    "text": doc.text[0:8],
+                    "score": 0.02,
+                }
+            ],
+            "evidence": [],
+            "diagnostics": {"latency_ms": 9.1},
+            "billing": {"input_tokens": 130, "amount_nano_usd": 3900},
+        }
+    ).encode("utf-8")
+
+    class _MockResp:
+        def __init__(self, body: bytes) -> None:
+            self._body = body
+
+        def __enter__(self) -> _MockResp:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return self._body
+
+    with mock.patch("urllib.request.urlopen", return_value=_MockResp(empty_tail_body)):
+        res = extract_live(
+            api_key="test-key",
+            api_base="https://api.lanius.ai",
+            doc=doc,
+            question="What is the PO approval manager's phone number?",
+        )
+
+    assert res.error is None
+    assert res.receipt["status"] == "abstained"
+    assert res.receipt["raw_api_status"] == "empty"
+    assert res.receipt["spans"] == []
+    assert res.receipt["diagnostics"]["ignored_low_confidence_span_count"] == 1
+
+    ver = verify_receipt(res.receipt, docs, expected_source_id=doc.source_id)
+    assert ver.abstained is True
+    assert ver.valid_slice is None
+    scored = score_case(
+        case_by_id["case-08-correct-abstention"],
+        labels["case-08-correct-abstention"],
+        ver,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+    )
+    assert scored.outcome == "correct_abstention"
+    assert scored.case_passed is True
+
+    # 2. status="answered" with 0 spans -> treated as error (NOT abstention)
+    malformed_body = json.dumps(
+        {
+            "request_id": "req_ocr_malformed",
+            "model": "osp-gen1",
+            "status": "answered",
+            "spans": [],
+            "diagnostics": {"latency_ms": 8.0},
+            "billing": {"input_tokens": 130, "amount_nano_usd": 3900},
+        }
+    ).encode("utf-8")
+
+    with mock.patch("urllib.request.urlopen", return_value=_MockResp(malformed_body)):
+        err_res = extract_live(
+            api_key="test-key",
+            api_base="https://api.lanius.ai",
+            doc=doc,
+            question="What is the invoice number?",
+        )
+
+    assert err_res.receipt["status"] == "error"
+    assert err_res.error is not None and "0 spans" in err_res.error
+    ver_err = verify_receipt(err_res.receipt, docs, expected_source_id=doc.source_id)
+    scored_err = score_case(
+        case_by_id["case-01-exact-invoice-id"],
+        labels["case-01-exact-invoice-id"],
+        ver_err,
+        arm="lanius-live",
+        mode="live",
+        model="osp-gen1",
+        version="0.1.0",
+        error=err_res.error,
+    )
+    assert scored_err.outcome == "error"
+    assert scored_err.abstained is False

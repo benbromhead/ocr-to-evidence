@@ -3,6 +3,7 @@ import goldTranscriptRaw from "../../../fixtures/gold_transcript.json";
 import inputsRaw from "../../../fixtures/inputs.json";
 import labelsRaw from "../../../fixtures/labels.json";
 import syntheticReceiptsRaw from "../../../fixtures/synthetic_receipts.json";
+import liveReportRaw from "../../../examples/live_osp_gen1_report.json";
 import receiptSvgUrl from "../../../fixtures/synthetic_receipt.svg";
 import {
   normalizeOcrBlocks,
@@ -26,6 +27,9 @@ export interface GoldTranscript {
 
 export interface FixtureReplayBundle {
   fixtureId: string;
+  isLive: boolean;
+  runDate?: string;
+  model?: string | null;
   receiptSvgUrl: string;
   document: NormalizedOcrDocument;
   goldTranscript: GoldTranscript;
@@ -53,11 +57,45 @@ export function runOcrFixtureReplay(): FixtureReplayBundle {
 
   return {
     fixtureId: inputsRaw.fixture_id,
+    isLive: false,
+    model: null,
     receiptSvgUrl,
     document: doc,
     goldTranscript: goldTranscriptRaw as GoldTranscript,
     cases,
     summary: summarizeResults(cases),
+  };
+}
+
+export function loadOcrLiveReplay(doc: NormalizedOcrDocument): FixtureReplayBundle {
+  const cases = liveReportRaw.cases as unknown as CaseResult[];
+  const provLats = cases
+    .map((c) => c.provider_latency_ms)
+    .filter((v): v is number => typeof v === "number");
+  const e2eLats = cases
+    .map((c) => c.end_to_end_ms)
+    .filter((v): v is number => typeof v === "number");
+  const rawSummary = liveReportRaw.summary as unknown as Omit<SummaryMetrics, "invented_box_count">;
+
+  return {
+    fixtureId: liveReportRaw.fixture_id,
+    isLive: true,
+    runDate: "2026-12-09",
+    model: liveReportRaw.model,
+    receiptSvgUrl,
+    document: doc,
+    goldTranscript: goldTranscriptRaw as GoldTranscript,
+    cases,
+    summary: {
+      ...rawSummary,
+      invented_box_count: 0,
+      avg_provider_latency_ms: provLats.length
+        ? Math.round((provLats.reduce((a, b) => a + b, 0) / provLats.length) * 10) / 10
+        : null,
+      avg_e2e_ms: e2eLats.length
+        ? Math.round(e2eLats.reduce((a, b) => a + b, 0) / e2eLats.length)
+        : null,
+    },
   };
 }
 
