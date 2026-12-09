@@ -24,15 +24,15 @@ export function OcrChartsRow({ cases, summary }: OcrChartsRowProps) {
   const boxStatusData = useMemo(
     () => ({
       labels: [
-        "Exact Box",
-        "Approximate",
-        "Unmapped (null)",
-        "Invented Boxes",
-        "N/A (Abst./Rej.)",
+        "Exact box",
+        "Approximate box",
+        "No box (not faked)",
+        "Faked boxes",
+        "Not needed ('Not found')",
       ],
       datasets: [
         {
-          label: "Cases / Boxes",
+          label: "Cases",
           data: [
             summary.exact_box_count,
             summary.approximate_box_count,
@@ -92,7 +92,6 @@ export function OcrChartsRow({ cases, summary }: OcrChartsRowProps) {
     [],
   );
 
-  // Right chart: OCR-text vs Gold Recall & 9-Case Multi-Axis Breakdown
   const recallBreakdownData = useMemo(() => {
     const idValid = cases.filter((c) => c.identity_valid).length;
     const idRej = cases.filter((c) => !c.identity_valid).length;
@@ -110,50 +109,50 @@ export function OcrChartsRow({ cases, summary }: OcrChartsRowProps) {
 
     return {
       labels: [
-        "1. Document Verified",
-        "2. Verbatim Quote",
+        "1. Receipt Verified",
+        "2. Exact Quote",
         "3. Matches OCR Text",
-        "4. Matches Gold Receipt",
+        "4. Matches Real Receipt",
       ],
       datasets: [
         {
-          label: "Pass / Verified",
+          label: "Passed",
           data: [idValid, sliceValid, ocrEvPass, goldEvPass],
           backgroundColor: "#10b981",
           borderRadius: 4,
         },
         {
-          label: "Correct Abstain",
+          label: "Correct 'Not found'",
           data: [0, 0, correctAbstain, correctAbstain],
           backgroundColor: "#0d9488",
           borderRadius: 4,
         },
         {
-          label: "Abstained (N/A)",
+          label: "Said 'Not found'",
           data: [0, sliceAbst, 0, 0],
           backgroundColor: "#94a3b8",
           borderRadius: 4,
         },
         {
-          label: "OCR Upstream Typo ($435≠$485)",
+          label: "OCR typo caught ($435 vs $485)",
           data: [0, 0, 0, ocrTypo],
           backgroundColor: "#e11d48",
           borderRadius: 4,
         },
         {
-          label: "Wrong Field Cited",
+          label: "Real quote, wrong field",
           data: [0, 0, wrongField, wrongField],
           backgroundColor: "#f43f5e",
           borderRadius: 4,
         },
         {
-          label: "False Abstention",
+          label: "Missed (said 'Not found')",
           data: [0, 0, falseAbst, falseAbst],
           backgroundColor: "#f59e0b",
           borderRadius: 4,
         },
         {
-          label: "Document Rejected",
+          label: "Wrong document blocked",
           data: [idRej, sliceRej, idRej, idRej],
           backgroundColor: "#64748b",
           borderRadius: 4,
@@ -200,7 +199,7 @@ export function OcrChartsRow({ cases, summary }: OcrChartsRowProps) {
           border: { display: false },
           title: {
             display: true,
-            text: `Cases (n = ${cases.length}) — OCR Recall ${summary.ocr_evidence_correct_count}/${summary.answerable_cases} vs Gold Recall ${summary.gold_evidence_correct_count}/${summary.answerable_cases}`,
+            text: `All ${cases.length} cases — Matches OCR text: ${summary.ocr_evidence_correct_count}/${summary.answerable_cases} vs Matches real receipt: ${summary.gold_evidence_correct_count}/${summary.answerable_cases}`,
             color: "#64748b",
             font: { size: 10.5, weight: 600 },
           },
@@ -213,37 +212,46 @@ export function OcrChartsRow({ cases, summary }: OcrChartsRowProps) {
         },
       },
     }),
-    [cases.length, summary.ocr_evidence_correct_count, summary.gold_evidence_correct_count, summary.answerable_cases],
+    [
+      cases.length,
+      summary.ocr_evidence_correct_count,
+      summary.gold_evidence_correct_count,
+      summary.answerable_cases,
+    ],
   );
 
   return (
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
       {/* Left Chart: Highlight Box Status */}
-      <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-xs lg:col-span-6">
+      <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-6">
         <div className="mb-1.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-            Receipt Highlight Box Mapping (0 Invented)
-          </h2>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+            Highlight Box Outcomes (0 Boxes Faked)
+          </h3>
           <p className="text-[11px] text-slate-500">
-            exact={summary.exact_box_count} · approximate={summary.approximate_box_count} (ligatures &amp; line wraps) · unmapped={summary.unmapped_span_count} · {summary.invented_box_count} boxes ever faked for missing geometry
+            {summary.exact_box_count} Exact box · {summary.approximate_box_count} Approximate box
+            (ligatures &amp; line wraps) · {summary.unmapped_span_count} No box coordinates (not
+            faked)
           </p>
         </div>
-        <div className="h-[156px] w-full">
+        <div className="h-[164px] w-full">
           <Bar data={boxStatusData} options={leftOptions} />
         </div>
       </section>
 
-      {/* Right Chart: OCR-Text vs Gold Recall & 9-Case Breakdown */}
-      <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 shadow-xs lg:col-span-6">
+      {/* Right Chart: OCR Text vs Real Receipt Breakdown */}
+      <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-6">
         <div className="mb-1.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-            OCR-Text vs Gold Receipt Audit Breakdown (9 Cases)
-          </h2>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+            OCR Text vs. Real Receipt Check (9 Cases)
+          </h3>
           <p className="text-[11px] text-slate-500">
-            OCR-text recall {summary.ocr_evidence_correct_count}/{summary.answerable_cases} vs Gold recall {summary.gold_evidence_correct_count}/{summary.answerable_cases} — upstream OCR typo ($435 vs $485) stays visible to reviewers
+            Matches OCR text {summary.ocr_evidence_correct_count}/{summary.answerable_cases} vs
+            Real receipt {summary.gold_evidence_correct_count}/{summary.answerable_cases} — the
+            upstream OCR typo ($435 vs $485) stays clearly flagged
           </p>
         </div>
-        <div className="h-[156px] w-full">
+        <div className="h-[164px] w-full">
           <Bar data={recallBreakdownData} options={recallBreakdownOptions} />
         </div>
       </section>

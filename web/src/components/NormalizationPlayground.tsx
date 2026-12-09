@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   CheckCircle2,
   Fingerprint,
   MapPin,
@@ -19,7 +20,34 @@ import {
   type PlaygroundBlockInput,
 } from "../data/fixtures";
 
-export function NormalizationPlayground() {
+interface NormalizationPlaygroundProps {
+  onBackToResults?: () => void;
+}
+
+function formatStatusLabel(status: string): string {
+  if (status === "exact") return "Exact box";
+  if (status === "approximate") return "Approximate box";
+  return "No box coordinates (not faked)";
+}
+
+function formatRuleName(rule: string): string {
+  switch (rule) {
+    case "ligature_expansion":
+      return "expanded ligature (ﬁ → fi)";
+    case "dehyphenation":
+      return "rejoined line wrap";
+    case "injected_page_marker":
+      return "page header marker";
+    case "injected_block_separator":
+      return "block separator";
+    default:
+      return rule;
+  }
+}
+
+export function NormalizationPlayground({
+  onBackToResults,
+}: NormalizationPlaygroundProps) {
   const defaultPreset = PLAYGROUND_PRESETS[0];
   const [activePreset, setActivePreset] = useState<string>(defaultPreset.name);
   const [blocks, setBlocks] = useState<PlaygroundBlockInput[]>(defaultPreset.blocks);
@@ -33,7 +61,7 @@ export function NormalizationPlayground() {
       bbox: b.has_bbox ? [48, 80 + idx * 90, 504, 52] : null,
       raw_text: b.raw_text,
       ocr_confidence: 0.96,
-      known_ocr_error: b.has_bbox ? null : "Detector omitted bbox (bbox=null)",
+      known_ocr_error: b.has_bbox ? null : "OCR omitted highlight box coordinates",
     }));
 
     return normalizeOcrBlocks({
@@ -104,12 +132,40 @@ export function NormalizationPlayground() {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Clear Interactive Sandbox Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-white px-4 py-3 shadow-xs">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Sparkles className="h-4 w-4 text-indigo-600" />
+            <h2 className="text-sm font-bold tracking-tight text-slate-900">
+              Try It Yourself: OCR Cleanup Playground
+            </h2>
+            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-indigo-800 ring-1 ring-indigo-200">
+              Interactive Sandbox · Separate from Measured Results
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Edit raw OCR text or toggle missing box coordinates below to see live how cleaned text
+            maps back to an Exact box, Approximate box, or No box coordinates (not faked).
+          </p>
+        </div>
+        {onBackToResults && (
+          <button
+            type="button"
+            onClick={onBackToResults}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Measured Results
+          </button>
+        )}
+      </div>
+
       {/* Preset Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-            OCR Presets:
+          <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Try an example:
           </span>
           {PLAYGROUND_PRESETS.map((preset) => (
             <button
@@ -126,19 +182,19 @@ export function NormalizationPlayground() {
             </button>
           ))}
         </div>
-        <span className="font-mono text-[11px] text-slate-500">
+        <span className="text-[11px] text-slate-500">
           {blocks.length} OCR blocks · {blocks.filter((b) => !b.has_bbox).length} missing box
         </span>
       </div>
 
       {/* Main Split */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Left: Editable OCR Blocks + Offset Sliders */}
+        {/* Left: Editable OCR Blocks + Selection Sliders */}
         <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-              Raw OCR Blocks Input
-            </h2>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+              Raw OCR Text Blocks
+            </h3>
             <span className="rounded bg-indigo-50 px-2 py-0.5 text-[10.5px] font-medium text-indigo-700">
               {activePreset}
             </span>
@@ -151,27 +207,27 @@ export function NormalizationPlayground() {
                 className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5"
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-bold text-slate-800">
-                    {blk.block_id}
+                  <span className="text-xs font-bold text-slate-800">
+                    Block {idx + 1}
                   </span>
                   <button
                     type="button"
                     onClick={() => toggleBlockBbox(idx)}
-                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-semibold transition ${
+                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10.5px] font-semibold transition ${
                       blk.has_bbox
                         ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                        : "border border-dashed border-slate-400 bg-slate-200 text-slate-700 hover:bg-slate-300"
+                        : "border border-dashed border-slate-400 bg-slate-200 text-slate-800 hover:bg-slate-300"
                     }`}
                   >
                     {blk.has_bbox ? (
                       <>
                         <MapPin className="h-3 w-3" />
-                        bbox: present
+                        Has highlight box
                       </>
                     ) : (
                       <>
                         <MapPinOff className="h-3 w-3" />
-                        bbox: null (unmapped)
+                        No box coordinates (not faked)
                       </>
                     )}
                   </button>
@@ -181,18 +237,18 @@ export function NormalizationPlayground() {
                   onChange={(e) => updateBlockText(idx, e.target.value)}
                   rows={2}
                   spellCheck={false}
-                  aria-label={`Raw OCR text for ${blk.block_id}`}
+                  aria-label={`Raw OCR text for Block ${idx + 1}`}
                   className="w-full rounded border border-slate-300 bg-white p-1.5 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             ))}
           </div>
 
-          {/* Highlighted Field Selection Sliders */}
+          {/* Highlighted Quote Selection Sliders */}
           <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-700">
-                Highlighted Field Selection
+                Selected Quote Range
               </span>
               <span className="font-mono text-[11px] font-bold text-indigo-700">
                 {formatLineRange(lineRange)} · {sliceText.length} chars
@@ -252,7 +308,7 @@ export function NormalizationPlayground() {
             </div>
           </div>
 
-          {/* Live WebCrypto SHA-256 */}
+          {/* Live Document Fingerprint */}
           <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800">
               <Fingerprint className="h-3.5 w-3.5 text-indigo-600" />
@@ -264,15 +320,15 @@ export function NormalizationPlayground() {
           </div>
         </section>
 
-        {/* Right: Normalized Output + Live Box Mapping Result + Interactive Provenance Ribbon */}
+        {/* Right: Cleaned Output + Live Box Mapping Verdict */}
         <section className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-7">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-              Live OCR Cleanup &amp; Highlight Box Output
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+              Live Cleaned Text &amp; Highlight Box Result
+            </h3>
             {mapping && (
               <span
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-bold uppercase ${
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                   mapping.location_status === "exact"
                     ? "bg-emerald-100 text-emerald-800"
                     : mapping.location_status === "approximate"
@@ -280,13 +336,13 @@ export function NormalizationPlayground() {
                       : "bg-slate-200 text-slate-800"
                 }`}
               >
-                {mapping.location_status} · {mapping.boxes.length}{" "}
+                {formatStatusLabel(mapping.location_status)} · {mapping.boxes.length}{" "}
                 {mapping.boxes.length === 1 ? "box" : "boxes"}
               </span>
             )}
           </div>
 
-          {/* Normalized Output Box */}
+          {/* Cleaned Text Output */}
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs leading-relaxed text-slate-800 whitespace-pre-wrap break-words">
             {normalizedDoc.code_points.slice(0, clampedStart).join("")}
             <mark className="rounded-xs bg-indigo-100 px-0.5 font-bold text-indigo-950 ring-1 ring-indigo-500">
@@ -300,7 +356,7 @@ export function NormalizationPlayground() {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase text-emerald-800">
-                  <span>Selected Field Text</span>
+                  <span>Exact Quote</span>
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 </div>
                 <div className="mt-1 break-all font-mono text-xs font-bold text-slate-900">
@@ -313,46 +369,45 @@ export function NormalizationPlayground() {
 
               <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-2.5">
                 <div className="text-[10px] font-bold uppercase text-amber-900">
-                  OCR Cleanup Impact
+                  OCR Cleanup Changes
                 </div>
-                <div className="mt-1 font-mono text-xs font-bold text-slate-900">
+                <div className="mt-1 text-xs font-bold text-slate-900">
                   {mapping.exact_char_count} exact · {mapping.approximate_char_count} approx ·{" "}
-                  {mapping.unmapped_char_count} unmapped
+                  {mapping.unmapped_char_count} no box
                 </div>
-                <div className="mt-1 truncate font-mono text-[10px] text-amber-900">
-                  rules:{" "}
+                <div className="mt-1 truncate text-[10.5px] text-amber-900">
                   {mapping.rules_applied.length > 0
-                    ? mapping.rules_applied.join(", ")
-                    : "none (unchanged)"}
+                    ? mapping.rules_applied.map(formatRuleName).join(", ")
+                    : "None (text unchanged)"}
                 </div>
               </div>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                 <div className="text-[10px] font-bold uppercase text-slate-700">
-                  Receipt Highlight Box
+                  Highlight Box on Image
                 </div>
-                <div className="mt-1 font-mono text-xs font-bold text-slate-900">
+                <div className="mt-1 text-xs font-bold text-slate-900">
                   {mapping.boxes.length === 0
-                    ? "0 boxes (never invented!)"
-                    : `${mapping.boxes.length} mapped box(es)`}
+                    ? "0 boxes (never faked)"
+                    : `${mapping.boxes.length} real ${mapping.boxes.length === 1 ? "box" : "boxes"}`}
                 </div>
-                <div className="mt-1 truncate font-mono text-[10px] text-slate-600">
+                <div className="mt-1 truncate text-[10.5px] text-slate-600">
                   {mapping.boxes.length > 0
-                    ? mapping.boxes.map((b) => b.block_id).join(" · ")
-                    : "Missing bbox or injected page marker"}
+                    ? `${formatStatusLabel(mapping.location_status)}`
+                    : "Missing box coordinates or page marker"}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Interactive Clickable Character Provenance Map */}
+          {/* Interactive Clickable Character Links */}
           <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5">
             <div className="mb-1.5 flex items-center justify-between text-[10.5px] text-slate-600">
               <span className="font-semibold">
-                OCR Cleanup Trace (click to set start, Shift+click to set end)
+                Character Links (click to set start, Shift+click to set end)
               </span>
-              <span className="font-mono text-[10px] text-slate-500">
-                Char · Cleaned · Raw · Status
+              <span className="text-[10px] text-slate-500">
+                Character · Cleaned · Raw · Box status
               </span>
             </div>
             <div className="thin-scroll flex gap-1 overflow-x-auto pb-1">
@@ -381,16 +436,16 @@ export function NormalizationPlayground() {
                         }
                       }
                     }}
-                    className={`flex min-w-[44px] shrink-0 flex-col items-center rounded border px-1 py-1 font-mono transition ${style}`}
-                    title={`norm=${c.norm_index} | block=${c.block_id ?? "injected"} | raw=${c.raw_start ?? "—"}:${c.raw_end ?? "—"} | ${c.text_mapping} | rule=${c.rule ?? "none"}`}
+                    className={`flex min-w-[46px] shrink-0 flex-col items-center rounded border px-1 py-1 font-mono transition ${style}`}
+                    title={`Cleaned pos ${c.norm_index} · ${c.text_mapping === "approximate" ? "Approximate box" : !c.has_bbox ? "No box coordinates" : "Exact box"}`}
                   >
                     <span className="text-sm font-semibold text-slate-900">{glyph}</span>
                     <span className="text-[9.5px] font-bold text-slate-800">{c.norm_index}</span>
                     <span className="text-[8.5px] text-slate-500">
-                      {c.raw_start !== null ? `${c.raw_start}:${c.raw_end}` : "inj"}
+                      {c.raw_start !== null ? `${c.raw_start}:${c.raw_end}` : "added"}
                     </span>
                     <span
-                      className={`mt-0.5 rounded px-1 text-[8px] font-bold uppercase ${
+                      className={`mt-0.5 rounded px-1 font-sans text-[8px] font-bold ${
                         c.text_mapping === "approximate"
                           ? "bg-amber-200 text-amber-900"
                           : c.text_mapping === "unmapped" || !c.has_bbox
@@ -399,10 +454,10 @@ export function NormalizationPlayground() {
                       }`}
                     >
                       {c.text_mapping === "approximate"
-                        ? "appr"
+                        ? "approx"
                         : !c.has_bbox
-                          ? "unmp"
-                          : "exct"}
+                          ? "no box"
+                          : "exact"}
                     </span>
                   </button>
                 );

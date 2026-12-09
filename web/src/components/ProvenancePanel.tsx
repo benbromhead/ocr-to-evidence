@@ -7,6 +7,17 @@ interface ProvenancePanelProps {
   activeCase: CaseResult;
 }
 
+const BLOCK_FRIENDLY_NAMES: Record<string, string> = {
+  "blk-01-header": "Receipt header",
+  "blk-02-invoice-meta": "Invoice & date",
+  "blk-03-item": "Line 1 item",
+  "blk-04-subtotal": "Subtotal",
+  "blk-05-tax": "Tax",
+  "blk-06-total": "Total due",
+  "blk-07-terms": "Payment terms",
+  "blk-08-footer": "Dispatch footer",
+};
+
 interface TextSegment {
   text: string;
   kind:
@@ -94,7 +105,6 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
     return document.char_map.slice(wStart, wEnd);
   }, [document.char_map, activeRange, activeCase.expected_spans]);
 
-  // Identify active OCR block(s) for raw vs normalized comparison
   const activeBlockId =
     firstSpan?.ocr_mapping?.block_ids[0] ??
     (activeCase.expected_spans[0]
@@ -104,6 +114,9 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
   const activeBlockSummary = activeBlockId
     ? document.block_summaries.find((b) => b.block_id === activeBlockId) ?? null
     : null;
+  const activeBlockLabel = activeBlockId
+    ? BLOCK_FRIENDLY_NAMES[activeBlockId] ?? activeBlockId
+    : "Receipt";
 
   const jsonPayload = useMemo(
     () =>
@@ -139,7 +152,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-1.5">
         <div className="flex items-center gap-1.5 text-[10.5px]">
           <span className="font-semibold text-slate-700">
-            Cleaned Receipt Text · {document.blocks.length} OCR blocks (
+            Cleaned Receipt Text Sent to osp-gen1 ({document.blocks.length} OCR blocks,{" "}
             {document.blocks.filter((b) => !b.bbox).length} missing box)
           </span>
         </div>
@@ -156,7 +169,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               }`}
             >
               <Eye className="h-3 w-3" />
-              Text &amp; Diff
+              Text &amp; Comparison
             </button>
             <button
               type="button"
@@ -168,7 +181,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               }`}
             >
               <GitCompareArrows className="h-3 w-3" />
-              Cleanup Trace
+              Character Links
             </button>
             <button
               type="button"
@@ -180,7 +193,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               }`}
             >
               <Code2 className="h-3 w-3" />
-              JSON
+              Raw JSON
             </button>
           </div>
           {subTab === "json" && (
@@ -196,10 +209,9 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
         </div>
       </div>
 
-      {/* Sub-tab 1: Normalized Submitted Text + Active Block Raw/Norm/Gold Diff */}
+      {/* Sub-tab 1: Cleaned Receipt Text + Side-by-Side Comparison */}
       {subTab === "diff" && (
         <div className="flex flex-1 flex-col divide-y divide-slate-200 bg-white">
-          {/* Normalized text with provenance highlighting */}
           <div className="thin-scroll max-h-[168px] flex-1 overflow-auto p-2.5 font-mono text-[11px] leading-[1.6] text-slate-800 whitespace-pre-wrap break-words">
             {segments.map((seg, idx) => {
               switch (seg.kind) {
@@ -207,7 +219,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                   return (
                     <span
                       key={idx}
-                      title="Pipeline-injected marker (unmapped, 0 boxes)"
+                      title="Page marker added during cleanup (no box on image)"
                       className="rounded-xs border border-dashed border-slate-300 bg-slate-100 px-0.5 text-slate-500"
                     >
                       {seg.text}
@@ -217,7 +229,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                   return (
                     <span
                       key={idx}
-                      title="Normalized via ligature_expansion or dehyphenation (approximate)"
+                      title="Cleaned from a ligature or line wrap (Approximate box)"
                       className="rounded-xs bg-amber-100/90 px-0.5 font-semibold text-amber-900"
                     >
                       {seg.text}
@@ -227,7 +239,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                   return (
                     <span
                       key={idx}
-                      title="blk-08-footer has bbox=null (unmapped)"
+                      title="Dispatch footer has no OCR box coordinates (not faked)"
                       className="border-b border-dashed border-slate-400 text-slate-600"
                     >
                       {seg.text}
@@ -275,15 +287,13 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
             })}
           </div>
 
-          {/* Active Block Raw OCR vs Normalized vs Gold Transcript Strip */}
+          {/* Side-by-side Raw OCR vs Cleaned Text vs Real Receipt */}
           {activeBlock && activeBlockSummary ? (
             <div className="grid grid-cols-1 gap-1.5 bg-slate-50/90 p-2 sm:grid-cols-3">
               <div className="rounded border border-slate-200 bg-white px-2 py-1.5">
-                <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-500">
-                  <span>Raw OCR ({activeBlock.block_id})</span>
-                  <span className="font-mono">
-                    {activeBlock.bbox ? "bbox: present" : "bbox: null"}
-                  </span>
+                <div className="flex items-center justify-between gap-1 text-[9.5px] font-bold uppercase text-slate-500">
+                  <span className="truncate">Raw OCR</span>
+                  <span className="shrink-0">{activeBlock.bbox ? "Has box" : "No box"}</span>
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[10.5px] text-slate-800">
                   {activeBlock.raw_text.replace(/\n/g, "↵")}
@@ -291,10 +301,10 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               </div>
 
               <div className="rounded border border-indigo-200 bg-white px-2 py-1.5">
-                <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-indigo-700">
-                  <span>Cleaned Text Sent</span>
-                  <span className="font-mono">
-                    {activeBlock.raw_text === activeBlockSummary.norm_text ? "unchanged" : "cleaned"}
+                <div className="flex items-center justify-between gap-1 text-[9.5px] font-bold uppercase text-indigo-700">
+                  <span className="truncate">Cleaned Text</span>
+                  <span className="shrink-0">
+                    {activeBlock.raw_text === activeBlockSummary.norm_text ? "Unchanged" : "Cleaned"}
                   </span>
                 </div>
                 <div className="mt-0.5 truncate font-mono text-[10.5px] font-semibold text-indigo-950">
@@ -310,15 +320,15 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                 }`}
               >
                 <div
-                  className={`flex items-center justify-between text-[9.5px] font-bold uppercase ${
+                  className={`flex items-center justify-between gap-1 text-[9.5px] font-bold uppercase ${
                     activeCase.outcome === "ocr_upstream_typo"
                       ? "text-rose-800"
                       : "text-emerald-800"
                   }`}
                 >
-                  <span>Gold Receipt Transcript</span>
-                  <span>
-                    {activeCase.outcome === "ocr_upstream_typo" ? "TYPO CAUGHT!" : "GOLD"}
+                  <span className="truncate">Real Receipt</span>
+                  <span className="shrink-0">
+                    {activeCase.outcome === "ocr_upstream_typo" ? "Typo!" : "Verified"}
                   </span>
                 </div>
                 <div
@@ -328,7 +338,7 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                       : "text-emerald-950"
                   }`}
                 >
-                  {activeCase.gold_answer ?? "(unanswerable / abstain)"}
+                  {activeCase.gold_answer ?? "(Not on receipt — say 'Not found')"}
                 </div>
               </div>
             </div>
@@ -340,16 +350,14 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
         </div>
       )}
 
-      {/* Sub-tab 2: Per-Codepoint Provenance Map */}
+      {/* Sub-tab 2: Character-by-Character Links */}
       {subTab === "charmap" && (
         <div className="thin-scroll flex-1 overflow-x-auto bg-white p-2.5">
           <div className="mb-1.5 flex items-center justify-between text-[10px] text-slate-500">
             <span>
-              OCR cleanup trace · how each cleaned character links back to its raw OCR block
+              How each cleaned character links back to the original OCR block
             </span>
-            <span className="font-mono">
-              {activeBlock ? activeBlock.block_id : "context"}
-            </span>
+            <span className="font-semibold text-slate-600">{activeBlockLabel}</span>
           </div>
           <div className="flex gap-1 pb-1">
             {charWindow.map((c) => {
@@ -368,16 +376,16 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
               return (
                 <div
                   key={c.norm_index}
-                  title={`norm=${c.norm_index} | block=${c.block_id ?? "injected"} | raw=${c.raw_start ?? "—"}..${c.raw_end ?? "—"} | ${c.text_mapping} | rule=${c.rule ?? "none"}`}
-                  className={`flex min-w-[44px] shrink-0 flex-col items-center rounded border px-1 py-1 font-mono ${cardStyle}`}
+                  title={`Cleaned pos ${c.norm_index} · ${c.block_id ? BLOCK_FRIENDLY_NAMES[c.block_id] ?? c.block_id : "Page marker"} · ${c.text_mapping === "approximate" ? "Approximate box" : !c.has_bbox ? "No box coordinates" : "Exact box"}`}
+                  className={`flex min-w-[46px] shrink-0 flex-col items-center rounded border px-1 py-1 font-mono ${cardStyle}`}
                 >
                   <span className="text-sm font-semibold text-slate-900">{displayGlyph}</span>
                   <span className="text-[9.5px] font-bold text-slate-800">{c.norm_index}</span>
                   <span className="text-[8.5px] text-slate-500">
-                    {c.raw_start !== null ? `${c.raw_start}:${c.raw_end}` : "inj"}
+                    {c.raw_start !== null ? `${c.raw_start}:${c.raw_end}` : "added"}
                   </span>
                   <span
-                    className={`mt-0.5 rounded px-1 text-[8px] font-bold uppercase ${
+                    className={`mt-0.5 rounded px-1 font-sans text-[8px] font-bold ${
                       c.text_mapping === "approximate"
                         ? "bg-amber-200 text-amber-900"
                         : c.text_mapping === "unmapped" || !c.has_bbox
@@ -386,10 +394,10 @@ export function ProvenancePanel({ document, activeCase }: ProvenancePanelProps) 
                     }`}
                   >
                     {c.text_mapping === "approximate"
-                      ? "appr"
+                      ? "approx"
                       : !c.has_bbox
-                        ? "unmp"
-                        : "exct"}
+                        ? "no box"
+                        : "exact"}
                   </span>
                 </div>
               );

@@ -2,6 +2,7 @@ import {
   AlertOctagon,
   AlertTriangle,
   ArrowRight,
+  BarChart2,
   CheckCircle2,
   MapPin,
   MapPinOff,
@@ -29,54 +30,121 @@ interface OcrWorkbenchProps {
   onOpenPlayground: () => void;
 }
 
-function outcomeBadge(outcome: CaseOutcome): { label: string; className: string } {
+const CASE_FRIENDLY_LABELS: Record<string, { short: string; title: string }> = {
+  "case-01-exact-invoice-id": { short: "Case 1", title: "Invoice number" },
+  "case-02-approx-ligature": { short: "Case 2", title: "Line 1 item (ﬁ ligature)" },
+  "case-03-approx-dehyphenation": { short: "Case 3", title: "Subtotal (Sub-total wrap)" },
+  "case-04-ocr-typo-visible": { short: "Case 4", title: "Total due ($435 vs $485)" },
+  "case-05-unmapped-missing-box": { short: "Case 5", title: "Warehouse bay (missing box)" },
+  "case-06-wrong-field-verbatim": { short: "Case 6", title: "Tax amount" },
+  "case-07-digest-mismatch": { short: "Case 7", title: "Receipt date" },
+  "case-08-correct-abstention": { short: "Case 8", title: "Missing PO phone number" },
+  "case-09-false-abstention": { short: "Case 9", title: "Payment terms" },
+};
+
+const BLOCK_FRIENDLY_NAMES: Record<string, string> = {
+  "blk-01-header": "Receipt header",
+  "blk-02-invoice-meta": "Invoice & date block",
+  "blk-03-item": "Line 1 item block",
+  "blk-04-subtotal": "Subtotal block",
+  "blk-05-tax": "Tax block",
+  "blk-06-total": "Total due block",
+  "blk-07-terms": "Payment terms block",
+  "blk-08-footer": "Dispatch footer",
+};
+
+function formatRuleName(rule: string): string {
+  switch (rule) {
+    case "ligature_expansion":
+      return "expanded ligature (ﬁ → fi)";
+    case "dehyphenation":
+      return "rejoined line wrap (Sub-total)";
+    case "injected_page_marker":
+      return "page header marker";
+    case "injected_block_separator":
+      return "block separator";
+    default:
+      return rule;
+  }
+}
+
+function outcomeBadge(outcome: CaseOutcome): {
+  label: string;
+  compactLabel: string;
+  className: string;
+} {
   switch (outcome) {
     case "verified_exact_box":
       return {
-        label: "PASS · EXACT BOX",
-        className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
+        label: "Exact box",
+        compactLabel: "Exact box",
+        className: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200",
       };
     case "verified_approximate_box":
       return {
-        label: "PASS · APPROX BOX",
-        className: "bg-amber-50 text-amber-800 ring-1 ring-amber-300",
+        label: "Approximate box",
+        compactLabel: "Approximate box",
+        className: "bg-amber-50 text-amber-900 ring-1 ring-amber-300",
       };
     case "verified_unmapped_geometry":
       return {
-        label: "PASS · UNMAPPED",
-        className: "bg-slate-100 text-slate-700 ring-1 ring-slate-300",
+        label: "No box coordinates (not faked)",
+        compactLabel: "No box (not faked)",
+        className: "bg-slate-100 text-slate-800 ring-1 ring-slate-300",
       };
     case "correct_abstention":
       return {
-        label: "PASS · ABSTAIN",
-        className: "bg-teal-50 text-teal-700 ring-1 ring-teal-200",
+        label: "Correct 'Not found'",
+        compactLabel: "Correct 'Not found'",
+        className: "bg-teal-50 text-teal-800 ring-1 ring-teal-200",
       };
     case "ocr_upstream_typo":
       return {
-        label: "FAIL · OCR TYPO",
+        label: "OCR typo caught ($435 vs $485)",
+        compactLabel: "OCR typo caught",
         className: "bg-rose-600 text-white shadow-xs",
       };
     case "valid_slice_wrong_evidence":
       return {
-        label: "FAIL · WRONG FIELD",
-        className: "bg-rose-100 text-rose-800 ring-1 ring-rose-300",
+        label: "Real quote, wrong field",
+        compactLabel: "Wrong field",
+        className: "bg-rose-100 text-rose-900 ring-1 ring-rose-300",
       };
     case "identity_mismatch":
       return {
-        label: "FAIL · SHA REJECT",
-        className: "bg-rose-100 text-rose-800 ring-1 ring-rose-300",
+        label: "Wrong document blocked",
+        compactLabel: "Doc mismatch",
+        className: "bg-rose-100 text-rose-900 ring-1 ring-rose-300",
       };
     case "missed_answer":
       return {
-        label: "FAIL · FALSE ABST.",
+        label: "Missed (said 'Not found')",
+        compactLabel: "Missed ('Not found')",
         className: "bg-amber-100 text-amber-900 ring-1 ring-amber-300",
       };
     default:
       return {
-        label: `FAIL · ${outcome}`,
+        label: "Needs review",
+        compactLabel: "Review",
         className: "bg-rose-100 text-rose-800",
       };
   }
+}
+
+function formatLocationHeading(
+  status: string | null,
+  mappedBoxCount: number,
+): string {
+  if (status === "exact") {
+    return `Exact box (${mappedBoxCount} ${mappedBoxCount === 1 ? "box" : "boxes"})`;
+  }
+  if (status === "approximate") {
+    return `Approximate box (${mappedBoxCount} ${mappedBoxCount === 1 ? "box" : "boxes"})`;
+  }
+  if (status === "unmapped" || status === "partial_unmapped") {
+    return "No box coordinates (not faked)";
+  }
+  return "No highlight needed (0 boxes)";
 }
 
 function KpiStrip({
@@ -88,43 +156,43 @@ function KpiStrip({
 }) {
   const cards = [
     {
-      label: "Passed Reviewer Audit",
+      label: "Passed Reviewer Check",
       value: `${summary.overall_passed_count} / ${summary.total_cases}`,
-      detail: `Document verified ${summary.identity_valid_count}/${summary.total_cases} · ${summary.identity_mismatch_count} rejected`,
+      detail: `Receipt verified ${summary.identity_valid_count}/${summary.total_cases} · ${summary.identity_mismatch_count} blocked`,
       accent: "border-l-emerald-500",
     },
     {
-      label: "OCR vs Gold Recall",
+      label: "OCR vs. Real Receipt Match",
       value: `${summary.ocr_evidence_correct_count}/${summary.answerable_cases} · ${summary.gold_evidence_correct_count}/${summary.answerable_cases}`,
-      detail: `${summary.ocr_upstream_typo_count} OCR typo ($435 vs $485) · ${summary.false_abstention_count} false abst.`,
+      detail: `${summary.ocr_upstream_typo_count} OCR typo ($435 vs $485) · ${summary.false_abstention_count} missed`,
       accent: "border-l-rose-500",
     },
     {
-      label: "Verbatim Citations",
+      label: "Exact Quotes Verified",
       value: `${summary.valid_slice_count} / ${summary.cited_cases}`,
       detail:
         summary.valid_slice_wrong_evidence_count > 0
-          ? `${summary.valid_slice_wrong_evidence_count} wrong-field citation ($420 for Tax)`
-          : "0 wrong-field citations · 1/1 abstention",
+          ? `${summary.valid_slice_wrong_evidence_count} real quote, wrong field ($420 for Tax)`
+          : "0 wrong-field quotes · 1/1 Correct 'Not found'",
       accent: "border-l-indigo-500",
     },
     {
-      label: "Highlight Box Mapping",
-      value: `${summary.exact_box_count}E · ${summary.approximate_box_count}A · ${summary.unmapped_span_count}U`,
-      detail: `${summary.invented_box_count} invented · null stays unmapped`,
+      label: "Highlight Box Results",
+      value: `${summary.exact_box_count} exact · ${summary.approximate_box_count} approx · ${summary.unmapped_span_count} none`,
+      detail: `${summary.invented_box_count} faked boxes · missing stays unboxed`,
       accent: "border-l-amber-500",
     },
     isLive && summary.total_input_tokens != null
       ? {
-          label: "Measured Live Usage",
+          label: "Live osp-gen1 Usage",
           value: `${summary.total_input_tokens.toLocaleString()} tok · $${(summary.total_cost_usd ?? 0).toFixed(6)}`,
-          detail: `${summary.avg_provider_latency_ms ?? 0}ms avg prov · ${summary.avg_e2e_ms ?? 0}ms e2e`,
+          detail: `${summary.avg_provider_latency_ms ?? 0} ms avg model · ${summary.avg_e2e_ms ?? 0} ms total`,
           accent: "border-l-teal-500",
         }
       : {
-          label: "Offline Fixture Replay",
-          value: `${summary.total_cases} cases · 0 live`,
-          detail: "Synthetic replay · tokens & cost: N/A",
+          label: "Offline Sample Data",
+          value: `${summary.total_cases} cases · offline`,
+          detail: "Live API not run · tokens & cost: N/A",
           accent: "border-l-teal-500",
         },
   ];
@@ -139,10 +207,12 @@ function KpiStrip({
           <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
             {card.label}
           </div>
-          <div className="mt-0.5 font-mono text-[17px] font-bold tracking-tight text-slate-900">
+          <div className="mt-0.5 font-mono text-[15.5px] font-bold tracking-tight text-slate-900">
             {card.value}
           </div>
-          <div className="truncate text-[10.5px] text-slate-500">{card.detail}</div>
+          <div className="truncate text-[10.5px] text-slate-500" title={card.detail}>
+            {card.detail}
+          </div>
         </div>
       ))}
     </div>
@@ -158,6 +228,10 @@ export function OcrWorkbench({
 }: OcrWorkbenchProps) {
   const activeCase =
     bundle.cases.find((c) => c.case_id === selectedCaseId) ?? bundle.cases[0];
+  const activeMeta = CASE_FRIENDLY_LABELS[activeCase.case_id] ?? {
+    short: "Case",
+    title: activeCase.title,
+  };
   const firstSpan = activeCase.receipt.spans[0] ?? null;
   const coveringEvidenceMapping =
     firstSpan &&
@@ -174,29 +248,60 @@ export function OcrWorkbench({
   const mapping = coveringEvidenceMapping ?? firstSpan?.ocr_mapping ?? null;
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Row 0: How osp-gen1 is used & Measured Performance Strip */}
-      <OspGen1Explainer liveBundle={liveBundle} />
+    <div className="flex flex-col gap-4">
+      {/* Row 0: Plain-English Story + 4-Outcome Legend + Live Performance Summary */}
+      <OspGen1Explainer liveBundle={liveBundle} onSelectCase={onSelectCase} />
+
+      {/* Measured Results Section Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+        <div className="flex items-center gap-2">
+          <BarChart2 className="h-4 w-4 text-indigo-600" />
+          <h2 className="text-sm font-bold tracking-tight text-slate-900">
+            Measured Results
+          </h2>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              bundle.isLive
+                ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                : "bg-amber-50 text-amber-900 ring-1 ring-amber-200"
+            }`}
+          >
+            {bundle.isLive
+              ? `Live osp-gen1 run (${bundle.runDate ?? "2026-12-09"})`
+              : "Offline sample data"}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenPlayground}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100"
+        >
+          Try It Yourself: OCR Cleanup Playground
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
 
       {/* Row 1: KPI Strip */}
       <KpiStrip summary={bundle.summary} isLive={bundle.isLive} />
 
-      {/* Row 2: 3-Column Split (9 Cases | Boundary Inspector + Provenance | Interactive SVG Receipt Overlay) */}
+      {/* Row 2: 3-Column Split (9 Cases | 4-Check Inspector + Text Comparison | Interactive Receipt Overlay) */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Left: 9 Fixture Cases */}
+        {/* Left: 9 Receipt Questions */}
         <aside className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs lg:col-span-3">
           <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-3 py-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-              Cases ({bundle.cases.length})
-            </h2>
-            <span className="font-mono text-[10px] text-slate-500">
-              {bundle.document.source_id}
-            </span>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Receipt Questions ({bundle.cases.length})
+            </h3>
+            <span className="text-[10.5px] text-slate-500">Northstar Lab receipt</span>
           </div>
           <div className="thin-scroll divide-y divide-slate-100 overflow-y-auto">
             {bundle.cases.map((c) => {
               const isSelected = c.case_id === activeCase.case_id;
               const badge = outcomeBadge(c.outcome);
+              const meta = CASE_FRIENDLY_LABELS[c.case_id] ?? {
+                short: "Case",
+                title: c.title,
+              };
               const isAlert =
                 c.outcome === "ocr_upstream_typo" ||
                 c.outcome === "valid_slice_wrong_evidence";
@@ -206,7 +311,7 @@ export function OcrWorkbench({
                   key={c.case_id}
                   type="button"
                   onClick={() => onSelectCase(c.case_id)}
-                  className={`flex w-full flex-col gap-0.5 px-2.5 py-1.5 text-left transition ${
+                  className={`flex w-full flex-col gap-0.5 px-2.5 py-2 text-left transition ${
                     isSelected
                       ? isAlert
                         ? "bg-rose-50/90 ring-1 ring-inset ring-rose-300"
@@ -215,19 +320,19 @@ export function OcrWorkbench({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="truncate font-mono text-[10.5px] font-semibold text-slate-900">
-                      {c.case_id}
+                    <span className="truncate text-[11.5px] font-bold text-slate-900">
+                      {meta.short} · {meta.title}
                     </span>
                     <span
-                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${badge.className}`}
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold ${badge.className}`}
                     >
-                      {badge.label}
+                      {badge.compactLabel}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="truncate text-[10.5px] text-slate-600">{c.title}</span>
-                    <span className="shrink-0 font-mono text-[9.5px] text-slate-500">
-                      {c.mapped_box_count}b
+                    <span className="truncate text-[10.5px] text-slate-500">{c.question}</span>
+                    <span className="shrink-0 font-mono text-[9.5px] text-slate-400">
+                      {c.mapped_box_count} {c.mapped_box_count === 1 ? "box" : "boxes"}
                     </span>
                   </div>
                 </button>
@@ -236,17 +341,17 @@ export function OcrWorkbench({
           </div>
         </aside>
 
-        {/* Center: Active Case Boundary Verdict + Raw↔Normalized Provenance Map */}
+        {/* Center: Active Case 4-Check Verdict + Text Comparison */}
         <section className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs lg:col-span-5">
           {/* Case Header */}
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-xs font-bold text-slate-900">
-                  {activeCase.case_id}
+                <span className="text-sm font-bold text-slate-900">
+                  {activeMeta.short}: {activeMeta.title}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold tracking-wide ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                     outcomeBadge(activeCase.outcome).className
                   }`}
                 >
@@ -254,22 +359,15 @@ export function OcrWorkbench({
                 </span>
               </div>
               <p className="mt-1 text-xs font-medium text-slate-700">
-                <span className="font-semibold text-slate-500">Q:</span> {activeCase.question}
+                <span className="font-semibold text-slate-500">Question:</span>{" "}
+                {activeCase.question}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onOpenPlayground}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-[10.5px] font-semibold text-indigo-700 hover:bg-indigo-100"
-            >
-              Playground
-              <ArrowRight className="h-3 w-3" />
-            </button>
           </div>
 
-          {/* 4-Boundary Verdict Grid (2x2 compact) */}
+          {/* 4-Check Verdict Grid */}
           <div className="grid grid-cols-2 gap-2">
-            {/* 1. Normalized Identity */}
+            {/* 1. Receipt Identity Check */}
             <div
               className={`rounded-lg border p-2 ${
                 activeCase.identity_valid
@@ -278,7 +376,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>1. Document Integrity</span>
+                <span>1. Receipt Identity</span>
                 {activeCase.identity_valid ? (
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                 ) : (
@@ -291,17 +389,17 @@ export function OcrWorkbench({
                 }`}
               >
                 {activeCase.identity_valid
-                  ? "PASS · Receipt Verified"
-                  : `REJECT · ${activeCase.identity_error}`}
+                  ? "Matches scanned receipt"
+                  : "Blocked · Wrong document"}
               </div>
-              <div className="truncate font-mono text-[9.5px] text-slate-600">
+              <div className="truncate text-[10px] text-slate-600">
                 {activeCase.identity_valid
-                  ? `sha256: ${activeCase.receipt.actual_sha256?.slice(0, 14)}…`
-                  : `claimed ffff… ≠ actual c568…`}
+                  ? `Fingerprint verified (${activeCase.receipt.actual_sha256?.slice(0, 10)}…)`
+                  : "Document fingerprint did not match"}
               </div>
             </div>
 
-            {/* 2. Extracted Field Quote */}
+            {/* 2. Exact Quote Check */}
             <div
               className={`rounded-lg border p-2 ${
                 activeCase.valid_span === true
@@ -312,7 +410,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>2. Extracted Quote</span>
+                <span>2. Exact Quote</span>
                 {activeCase.valid_span === true ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 ) : activeCase.valid_span === null ? (
@@ -331,19 +429,21 @@ export function OcrWorkbench({
                 }`}
               >
                 {firstSpan && firstSpan.valid_slice
-                  ? `PASS · '${firstSpan.actual_slice}'`
+                  ? `Exact quote: '${firstSpan.actual_slice}'`
                   : activeCase.abstained
-                    ? "N/A · Abstained"
-                    : "FAIL · Rejected Pre-Check"}
+                    ? "Said 'Not found'"
+                    : "Blocked before quoting"}
               </div>
-              <div className="truncate font-mono text-[9.5px] text-slate-600">
+              <div className="truncate text-[10px] text-slate-600">
                 {firstSpan && firstSpan.valid_slice
                   ? `${formatLineRange(firstSpan.line_range)} · verified verbatim`
-                  : `status=${activeCase.receipt.status}`}
+                  : activeCase.abstained
+                    ? "No quote returned for absent field"
+                    : "Stopped at identity check"}
               </div>
             </div>
 
-            {/* 3. OCR-Text vs Gold Transcript */}
+            {/* 3. OCR vs. Real Receipt Check */}
             <div
               className={`rounded-lg border p-2 ${
                 activeCase.case_passed
@@ -356,7 +456,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>3. OCR vs Gold Audit</span>
+                <span>3. OCR vs. Real Receipt</span>
                 {activeCase.case_passed ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 ) : activeCase.outcome === "ocr_upstream_typo" ? (
@@ -375,29 +475,29 @@ export function OcrWorkbench({
                 }`}
               >
                 {activeCase.outcome === "ocr_upstream_typo" &&
-                  "OCR ✓ ($435) · GOLD ✗ ($485)"}
+                  "OCR typo caught ($435 vs $485)"}
                 {activeCase.outcome === "valid_slice_wrong_evidence" &&
-                  "FAIL · Wrong Field Cited"}
-                {activeCase.outcome === "identity_mismatch" && "FAIL · Blocked by SHA-256"}
-                {activeCase.outcome === "missed_answer" && "FAIL · False Abstention"}
-                {activeCase.outcome === "correct_abstention" && "PASS · Correct Abstention"}
+                  "Real quote, wrong field"}
+                {activeCase.outcome === "identity_mismatch" && "Wrong document blocked"}
+                {activeCase.outcome === "missed_answer" && "Missed (said 'Not found')"}
+                {activeCase.outcome === "correct_abstention" && "Correct 'Not found'"}
                 {(activeCase.outcome === "verified_exact_box" ||
                   activeCase.outcome === "verified_approximate_box" ||
                   activeCase.outcome === "verified_unmapped_geometry") &&
-                  "PASS · OCR ✓ & Gold ✓"}
+                  "Matches OCR & real receipt"}
               </div>
-              <div className="truncate text-[9.5px] text-slate-600">
+              <div className="truncate text-[10px] text-slate-600">
                 {activeCase.outcome === "ocr_upstream_typo"
-                  ? "Upstream OCR digit error kept visible"
+                  ? "OCR read $435.00; real receipt prints $485.00"
                   : activeCase.outcome === "valid_slice_wrong_evidence"
-                    ? `Quoted '$420.00' (Subtotal), expected '$65.00'`
+                    ? "Quoted '$420.00' (Subtotal) instead of '$65.00' (Tax)"
                     : activeCase.gold_answer
-                      ? `Gold: '${activeCase.gold_answer}'`
-                      : "Expected abstention (absent field)"}
+                      ? `Real receipt: '${activeCase.gold_answer}'`
+                      : "Field is not on the receipt"}
               </div>
             </div>
 
-            {/* 4. OCR Box Translation */}
+            {/* 4. Highlight Box on Image */}
             <div
               className={`rounded-lg border p-2 ${
                 activeCase.location_status === "exact"
@@ -408,7 +508,7 @@ export function OcrWorkbench({
               }`}
             >
               <div className="flex items-center justify-between text-[9.5px] font-bold uppercase text-slate-600">
-                <span>4. Highlight Box</span>
+                <span>4. Highlight Box on Image</span>
                 {activeCase.mapped_box_count > 0 ? (
                   <MapPin className="h-3.5 w-3.5 text-indigo-600" />
                 ) : (
@@ -416,27 +516,26 @@ export function OcrWorkbench({
                 )}
               </div>
               <div className="mt-0.5 text-[11px] font-bold text-slate-900">
-                {activeCase.location_status
-                  ? `${activeCase.location_status.toUpperCase()} (${activeCase.mapped_box_count} ${
-                      activeCase.mapped_box_count === 1 ? "box" : "boxes"
-                    })`
-                  : "N/A (0 boxes mapped)"}
+                {formatLocationHeading(
+                  activeCase.location_status,
+                  activeCase.mapped_box_count,
+                )}
               </div>
-              <div className="truncate font-mono text-[9.5px] text-slate-600">
+              <div className="truncate text-[10px] text-slate-600">
                 {mapping && mapping.rules_applied.length > 0
-                  ? `rules: ${mapping.rules_applied.join(", ")}`
+                  ? `Cleanup: ${mapping.rules_applied.map(formatRuleName).join(", ")}`
                   : mapping && mapping.boxes[0]
-                    ? `${mapping.boxes[0].block_id} [${mapping.boxes[0].bbox.join(",")}]`
-                    : "0 boxes invented"}
+                    ? `${BLOCK_FRIENDLY_NAMES[mapping.boxes[0].block_id] ?? mapping.boxes[0].block_id} · box ready`
+                    : "0 boxes faked"}
               </div>
             </div>
           </div>
 
-          {/* Provenance Viewer: Normalized Text + Raw OCR vs Gold Diff / Char Map / JSON */}
+          {/* Text & Comparison Panel */}
           <ProvenancePanel document={bundle.document} activeCase={activeCase} />
         </section>
 
-        {/* Right: Interactive SVG Receipt Overlay */}
+        {/* Right: Interactive Scanned Receipt Image & Highlight Boxes */}
         <div className="lg:col-span-4">
           <ReceiptSvgOverlay
             receiptSvgUrl={bundle.receiptSvgUrl}
@@ -448,7 +547,7 @@ export function OcrWorkbench({
         </div>
       </div>
 
-      {/* Row 3: Real Interactive Chart.js Visualizations */}
+      {/* Row 3: Charts */}
       <OcrChartsRow
         document={bundle.document}
         cases={bundle.cases}

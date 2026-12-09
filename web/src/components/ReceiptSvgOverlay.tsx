@@ -20,6 +20,17 @@ const BLOCK_TO_CASE: Record<string, string> = {
   "blk-08-footer": "case-05-unmapped-missing-box",
 };
 
+const BLOCK_LABELS: Record<string, string> = {
+  "blk-01-header": "Header",
+  "blk-02-invoice-meta": "Invoice & Date",
+  "blk-03-item": "Line 1 Item",
+  "blk-04-subtotal": "Subtotal",
+  "blk-05-tax": "Tax",
+  "blk-06-total": "Total Due",
+  "blk-07-terms": "Payment Terms",
+  "blk-08-footer": "Dispatch Footer",
+};
+
 function blockVisualStyle(
   block: OcrBlock,
   isActiveBox: boolean,
@@ -32,6 +43,7 @@ function blockVisualStyle(
   tagBg: string;
   tagText: string;
 } {
+  const friendlyName = BLOCK_LABELS[block.block_id] ?? block.block_id;
   if (isActiveBox) {
     if (
       activeCase.outcome === "ocr_upstream_typo" ||
@@ -45,8 +57,8 @@ function blockVisualStyle(
         tagBg: "#e11d48",
         tagText:
           activeCase.outcome === "ocr_upstream_typo"
-            ? `${block.block_id} · OCR $435 ≠ GOLD $485`
-            : `${block.block_id} · WRONG FIELD`,
+            ? `${friendlyName} · OCR typo ($435 vs $485)`
+            : `${friendlyName} · Wrong field quoted`,
       };
     }
     if (activeCase.location_status === "approximate") {
@@ -56,7 +68,7 @@ function blockVisualStyle(
         dash: "8 4",
         strokeWidth: 3.5,
         tagBg: "#d97706",
-        tagText: `${block.block_id} · APPROXIMATE`,
+        tagText: `${friendlyName} · Approximate box`,
       };
     }
     return {
@@ -65,11 +77,10 @@ function blockVisualStyle(
       dash: undefined,
       strokeWidth: 3.5,
       tagBg: "#059669",
-      tagText: `${block.block_id} · EXACT`,
+      tagText: `${friendlyName} · Exact box`,
     };
   }
 
-  // Subtle ambient styling for clickable non-active blocks
   if (block.block_id === "blk-03-item" || block.block_id === "blk-04-subtotal") {
     return {
       stroke: "rgba(217, 119, 6, 0.55)",
@@ -77,7 +88,7 @@ function blockVisualStyle(
       dash: "5 4",
       strokeWidth: 1.5,
       tagBg: "#b45309",
-      tagText: block.block_id,
+      tagText: friendlyName,
     };
   }
   if (block.block_id === "blk-06-total") {
@@ -87,7 +98,7 @@ function blockVisualStyle(
       dash: undefined,
       strokeWidth: 1.5,
       tagBg: "#be123c",
-      tagText: block.block_id,
+      tagText: friendlyName,
     };
   }
   return {
@@ -96,7 +107,7 @@ function blockVisualStyle(
     dash: undefined,
     strokeWidth: 1.5,
     tagBg: "#047857",
-    tagText: block.block_id,
+    tagText: friendlyName,
   };
 }
 
@@ -127,9 +138,9 @@ export function ReceiptSvgOverlay({
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-3 py-2">
         <div className="flex items-center gap-1.5">
           <ScanLine className="h-3.5 w-3.5 text-indigo-600" />
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-            Receipt SVG &amp; OCR Overlay
-          </h2>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+            Receipt Image &amp; Highlight Boxes
+          </h3>
         </div>
         <button
           type="button"
@@ -137,7 +148,7 @@ export function ReceiptSvgOverlay({
           className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-medium text-slate-700 hover:bg-slate-50"
         >
           <Layers className="h-3 w-3 text-slate-500" />
-          {showAllBlocks ? "All Blocks" : "Active Only"}
+          {showAllBlocks ? "Show All Boxes" : "Active Box Only"}
         </button>
       </div>
 
@@ -148,7 +159,7 @@ export function ReceiptSvgOverlay({
             viewBox={`0 0 ${document.page_width} ${document.page_height}`}
             className="block h-auto w-full select-none"
             role="img"
-            aria-label="Synthetic receipt SVG with clickable OCR bounding-box overlays"
+            aria-label="Scanned receipt with clickable highlight boxes"
           >
             <image
               href={receiptSvgUrl}
@@ -158,7 +169,7 @@ export function ReceiptSvgOverlay({
               height={document.page_height}
             />
 
-            {/* Never render boxes when SHA-256 identity check rejected the receipt */}
+            {/* Never render boxes when document identity check blocked the receipt */}
             {!isRejectedCase &&
               document.blocks.map((block) => {
                 if (!block.bbox) return null;
@@ -191,7 +202,7 @@ export function ReceiptSvgOverlay({
                         <rect
                           x={x}
                           y={Math.max(4, y - 24)}
-                          width={Math.min(540, style.tagText.length * 8.2 + 18)}
+                          width={Math.min(540, style.tagText.length * 8.4 + 24)}
                           height={21}
                           rx={4}
                           fill={style.tagBg}
@@ -202,7 +213,7 @@ export function ReceiptSvgOverlay({
                           fill="#ffffff"
                           fontSize="12"
                           fontWeight="700"
-                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                          fontFamily="system-ui, -apple-system, sans-serif"
                         >
                           {style.tagText}
                         </text>
@@ -214,14 +225,13 @@ export function ReceiptSvgOverlay({
           </svg>
         </div>
 
-        {/* Explicit Unmapped / Rejected Geometry Notice (0 invented boxes) */}
+        {/* Explicit Missing-Box / Blocked-Document Notice */}
         {isUnmappedCase && (
           <div className="mt-2 flex w-full items-start gap-1.5 rounded-lg border border-dashed border-slate-400 bg-slate-50 px-2.5 py-1.5 text-[10.5px] text-slate-800">
             <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
             <span>
-              <strong className="font-mono">blk-08-footer</strong> has{" "}
-              <code className="font-semibold">bbox: null</code> — marked{" "}
-              <strong>unmapped (0 boxes invented)</strong>.
+              <strong>Dispatch footer</strong> has no OCR box coordinates — marked{" "}
+              <strong>No box coordinates (not faked)</strong>.
             </span>
           </div>
         )}
@@ -230,7 +240,7 @@ export function ReceiptSvgOverlay({
           <div className="mt-2 flex w-full items-start gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[10.5px] text-rose-800">
             <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
             <span>
-              SHA-256 digest mismatch — <strong>0 boxes mapped</strong> before trust gate.
+              Document fingerprint did not match — <strong>0 boxes drawn</strong>.
             </span>
           </div>
         )}
@@ -240,22 +250,22 @@ export function ReceiptSvgOverlay({
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 bg-white px-3 py-1.5 text-[10px] text-slate-600">
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-2.5 rounded-xs border-2 border-emerald-600 bg-emerald-100" />
-          Exact
+          Exact box
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-2.5 rounded-xs border-2 border-dashed border-amber-600 bg-amber-100" />
-          Approx
+          Approximate
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-2.5 rounded-xs border-2 border-rose-600 bg-rose-100" />
-          Typo/Wrong
+          OCR typo / wrong
         </span>
         <button
           type="button"
           onClick={() => onSelectCase("case-05-unmapped-missing-box")}
-          className="inline-flex items-center gap-1 rounded border border-dashed border-slate-400 bg-slate-50 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-slate-700 hover:bg-slate-100"
+          className="inline-flex items-center gap-1 rounded border border-dashed border-slate-400 bg-slate-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-slate-700 hover:bg-slate-100"
         >
-          blk-08: null (0 boxes)
+          Footer: no box
         </button>
       </div>
     </section>

@@ -117,8 +117,8 @@ export interface PlaygroundPreset {
 export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
   {
     id: "preset-northstar-core",
-    name: "Ligature + Dehyphenation + Null BBox",
-    description: "Replicates blk-03 (ﬁ ligature), blk-04 (Sub-\\ntotal), and blk-08 (bbox=null) in one interactive pipeline.",
+    name: "Receipt mix: ligature, wrap & missing box",
+    description: "Replicates the receipt's ﬁ ligature, Sub-\\ntotal wrap, and missing footer box in one live test.",
     blocks: [
       { block_id: "blk-03-item", raw_text: "1x Glass \ufb01lter kit (borosilicate) .... $420.00", has_bbox: true },
       { block_id: "blk-04-subtotal", raw_text: "Sub-\ntotal: $420.00", has_bbox: true },
@@ -129,8 +129,8 @@ export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
   },
   {
     id: "preset-dehyphenation",
-    name: "Line-Wrap Dehyphenation (-\\n)",
-    description: "Rejoins 'Sub-\\ntotal' into 'Subtotal' and marks the highlight box approximate.",
+    name: "Wrapped words (Sub-total)",
+    description: "Rejoins 'Sub-\\ntotal' into 'Subtotal' and labels the highlight box Approximate box.",
     blocks: [
       { block_id: "blk-01-wrap", raw_text: "Sub-\ntotal: $420.00\nReim-\nbursement: $50.00", has_bbox: true },
     ],
@@ -139,8 +139,8 @@ export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
   },
   {
     id: "preset-multi-ligature",
-    name: "All 5 Typographic Ligatures",
-    description: "Expands typographic ligatures (ﬀ, ﬁ, ﬂ, ﬃ, ﬄ) into searchable text while tracking approximate box mapping.",
+    name: "Typographic ligatures (ﬁ, ﬂ, ﬀ)",
+    description: "Expands ligatures into searchable text while labeling the highlight box Approximate box.",
     blocks: [
       { block_id: "blk-01-lig", raw_text: "O\ufb00ice \ufb01lter \ufb02ow ba\ufb04e e\ufb03ciency report", has_bbox: true },
     ],
@@ -149,8 +149,8 @@ export const PLAYGROUND_PRESETS: PlaygroundPreset[] = [
   },
   {
     id: "preset-injected-marker",
-    name: "Injected [PAGE 1] Boundary",
-    description: "Selecting across [PAGE 1]\\n yields partial_unmapped or unmapped with 0 invented geometry.",
+    name: "Page marker & missing box",
+    description: "Selecting a page marker or a line without coordinates stays No box coordinates (not faked).",
     blocks: [
       { block_id: "blk-01-header", raw_text: "NORTHSTAR LAB SUPPLIES — Receipt", has_bbox: true },
       { block_id: "blk-02-null", raw_text: "Footer note with missing detector box", has_bbox: false },
