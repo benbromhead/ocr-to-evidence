@@ -1,0 +1,111 @@
+{
+  "fixture_id": "ocr-to-evidence-receipt-v1",
+  "schema_version": "1.0",
+  "source_id": "receipt-northstar-0419",
+  "name": "synthetic_receipt.svg",
+  "version": "1.0.0",
+  "page_width": 600,
+  "page_height": 760,
+  "ocr_engine_note": "Declared offline synthetic OCR block output (no live OCR service required).",
+  "blocks": [
+    {
+      "block_id": "blk-01-header",
+      "page": 1,
+      "bbox": [
+        48,
+        58,
+        490,
+        68
+      ],
+      "raw_text": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary",
+      "ocr_confidence": 0.99,
+      "known_ocr_error": null
+    },
+    {
+      "block_id": "blk-02-invoice-meta",
+      "page": 1,
+      "bbox": [
+        48,
+        156,
+        360,
+        68
+      ],
+      "raw_text": "Invoice: INV-2026-0419\nDate: 2026-04-19",
+      "ocr_confidence": 0.98,
+      "known_ocr_error": null
+    },
+    {
+      "block_id": "blk-03-item",
+      "page": 1,
+      "bbox": [
+        48,
+        260,
+        504,
+        40
+      ],
+      "raw_text": "1x Glass ﬁlter kit (borosilicate) .... $420.00",
+      "ocr_confidence": 0.96,
+      "known_ocr_error": null
+    },
+    {
+      "block_id": "blk-04-subtotal",
+      "page": 1,
+      "bbox": [
+        48,
+        336,
+        260,
+        64
+      ],
+      "raw_text": "Sub-\ntotal: $420.00",
+      "ocr_confidence": 0.95,
+      "known_ocr_error": null
+    },
+    {
+      "block_id": "blk-05-tax",
+      "page": 1,
+      "bbox": [
+        48,
+        420,
+        280,
+        38
+      ],
+      "raw_text": "Tax (15.5%): $65.00",
+      "ocr_confidence": 0.97,
+      "known_ocr_error": null
+    },
+    {
+      "block_id": "blk-06-total",
+      "page": 1,
+      "bbox": [
+        48,
+        482,
+        504,
+        52
+      ],
+      "raw_text": "Total Due: $435.00",
+      "ocr_confidence": 0.81,
+      "known_ocr_error": "OCR digit confusion: scanned receipt prints '$485.00', captured OCR emitted '$435.00'."
+    },
+    {
+      "block_id": "blk-07-terms",
+      "page": 1,
+      "bbox": [
+        48,
+        562,
+        340,
+        38
+      ],
+      "raw_text": "Payment Terms: Net 30 days",
+      "ocr_confidence": 0.99,
+      "known_ocr_error": null
+    },
+    {
+      "block_id": "blk-08-footer",
+      "page": 1,
+      "bbox": null,
+      "raw_text": "Dispatch Note: Dock pickup at Warehouse Bay 4",
+      "ocr_confidence": 0.88,
+      "known_ocr_error": "OCR detector omitted bounding box (bbox=null); span must be marked unmapped rather than inventing geometry."
+    }
+  ]
+}

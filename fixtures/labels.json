@@ -1,0 +1,142 @@
+{
+  "fixture_id": "ocr-to-evidence-receipt-v1",
+  "schema_version": "1.0",
+  "note": "Hand-labelled expected spans against normalized OCR text AND true gold-transcript values.",
+  "labels": {
+    "case-01-exact-invoice-id": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 70,
+          "end": 83,
+          "text": "INV-2026-0419",
+          "acceptable_clause_start": 61,
+          "acceptable_clause_end": 83
+        }
+      ],
+      "gold_answer": "INV-2026-0419",
+      "expected_location_status": "exact",
+      "notes": "1-to-1 verbatim OCR block; normalized offset, OCR block, and gold transcript all agree."
+    },
+    "case-02-approx-ligature": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 104,
+          "end": 120,
+          "text": "Glass filter kit",
+          "acceptable_clause_start": 101,
+          "acceptable_clause_end": 148
+        }
+      ],
+      "gold_answer": "Glass filter kit",
+      "expected_location_status": "approximate",
+      "notes": "Raw OCR contains U+FB01 ('ﬁ', 3 UTF-8 bytes, 1 code point) expanded to 'fi' (2 bytes, 2 code points). Offset is exact on normalized text and explicitly labelled approximate back to blk-03-item."
+    },
+    "case-03-approx-dehyphenation": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 149,
+          "end": 166,
+          "text": "Subtotal: $420.00",
+          "acceptable_clause_start": 149,
+          "acceptable_clause_end": 166
+        }
+      ],
+      "gold_answer": "Subtotal: $420.00",
+      "expected_location_status": "approximate",
+      "notes": "Raw OCR wraps 'Sub-\\ntotal: $420.00'; dehyphenation drops 2 code points so mapping back to blk-04-subtotal is explicitly labelled approximate."
+    },
+    "case-04-ocr-typo-visible": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 198,
+          "end": 205,
+          "text": "$435.00",
+          "acceptable_clause_start": 187,
+          "acceptable_clause_end": 205
+        }
+      ],
+      "gold_answer": "$485.00",
+      "expected_location_status": "exact",
+      "notes": "Scanned receipt prints '$485.00', but upstream OCR emitted '$435.00'. A verbatim receipt against normalized OCR text passes slice validation and box mapping yet STILL fails gold-transcript comparison."
+    },
+    "case-05-unmapped-missing-box": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 263,
+          "end": 278,
+          "text": "Warehouse Bay 4",
+          "acceptable_clause_start": 233,
+          "acceptable_clause_end": 278
+        }
+      ],
+      "gold_answer": "Warehouse Bay 4",
+      "expected_location_status": "unmapped",
+      "notes": "blk-08-footer has bbox=null; span is verified on normalized text and matches gold transcript, while box mapping stays explicitly unmapped (0 boxes invented)."
+    },
+    "case-06-wrong-field-verbatim": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 180,
+          "end": 186,
+          "text": "$65.00",
+          "acceptable_clause_start": 167,
+          "acceptable_clause_end": 186
+        }
+      ],
+      "gold_answer": "$65.00",
+      "expected_location_status": "exact",
+      "notes": "Question asks for Tax ($65.00). Fixture replay cites verbatim '$420.00' from Subtotal to show a valid OCR slice + valid box can still be wrong evidence."
+    },
+    "case-07-digest-mismatch": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 90,
+          "end": 100,
+          "text": "2026-04-19",
+          "acceptable_clause_start": 84,
+          "acceptable_clause_end": 100
+        }
+      ],
+      "gold_answer": "2026-04-19",
+      "expected_location_status": "exact",
+      "notes": "Fixture replay supplies a stale normalized-text SHA-256 digest; verifier rejects receipt before trusting offsets or drawing boxes."
+    },
+    "case-08-correct-abstention": {
+      "expected_outcome": "abstain",
+      "expected_spans": [],
+      "gold_answer": null,
+      "expected_location_status": null,
+      "notes": "PO approval manager phone number is absent from receipt; abstention is the only correct result."
+    },
+    "case-09-false-abstention": {
+      "expected_outcome": "answer",
+      "expected_spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 221,
+          "end": 232,
+          "text": "Net 30 days",
+          "acceptable_clause_start": 206,
+          "acceptable_clause_end": 232
+        }
+      ],
+      "gold_answer": "Net 30 days",
+      "expected_location_status": "exact",
+      "notes": "Payment terms are clearly present in blk-07-terms; false abstention fails recall."
+    }
+  }
+}

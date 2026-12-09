@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
+  <rect x="0" y="0" width="600" height="760" fill="#fbfaf5" />
+  <rect x="24" y="24" width="552" height="712" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+
+  <!-- Block 1: Header -->
+  <text x="56" y="88" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" fill="#0f172a">NORTHSTAR LAB SUPPLIES</text>
+  <text x="56" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#475569">Receipt / Dispatch Summary (Synthetic Fixture)</text>
+  <line x1="48" y1="138" x2="552" y2="138" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Block 2: Invoice metadata -->
+  <text x="56" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">Invoice: INV-2026-0419</text>
+  <text x="56" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">Date: 2026-04-19</text>
+  <line x1="48" y1="238" x2="552" y2="238" stroke="#e2e8f0" stroke-width="1.5" />
+
+  <!-- Block 3: Line item with typographic fi ligature on printed receipt -->
+  <text x="56" y="286" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">1x Glass &#xFB01;lter kit (borosilicate) .... $420.00</text>
+  <line x1="48" y1="316" x2="552" y2="316" stroke="#e2e8f0" stroke-width="1.5" />
+
+  <!-- Block 4: Wrapped hyphenated Subtotal -->
+  <text x="56" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">Sub-</text>
+  <text x="56" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">total: $420.00</text>
+
+  <!-- Block 5: Tax -->
+  <text x="56" y="446" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">Tax (15.5%): $65.00</text>
+
+  <!-- Block 6: Total Due (true printed value is $485.00; captured OCR misreads 8 as 3) -->
+  <rect x="48" y="482" width="504" height="52" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3" />
+  <text x="56" y="516" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700" fill="#0f172a">Total Due: $485.00</text>
+
+  <!-- Block 7: Payment Terms -->
+  <text x="56" y="588" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#0f172a">Payment Terms: Net 30 days</text>
+
+  <!-- Block 8: Footer note (captured OCR omits bbox -> null geometry) -->
+  <line x1="48" y1="628" x2="552" y2="628" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="56" y="668" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#475569">Dispatch Note: Dock pickup at Warehouse Bay 4</text>
+  <text x="56" y="698" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#64748b">Synthetic CC0 receipt fixture — not a real merchant or invoice</text>
+</svg>

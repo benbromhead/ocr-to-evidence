@@ -1,0 +1,127 @@
+{
+  "fixture_id": "ocr-to-evidence-receipt-v1",
+  "schema_version": "1.0",
+  "synthetic": true,
+  "label": "SYNTHETIC FIXTURE REPLAY (not live model output)",
+  "receipts": {
+    "case-01-exact-invoice-id": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "answered",
+      "confidence": 0.99,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 70,
+          "end": 83,
+          "text": "INV-2026-0419",
+          "score": 0.99
+        }
+      ]
+    },
+    "case-02-approx-ligature": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "answered",
+      "confidence": 0.97,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 104,
+          "end": 120,
+          "text": "Glass filter kit",
+          "score": 0.97
+        }
+      ]
+    },
+    "case-03-approx-dehyphenation": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "answered",
+      "confidence": 0.96,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 149,
+          "end": 166,
+          "text": "Subtotal: $420.00",
+          "score": 0.96
+        }
+      ]
+    },
+    "case-04-ocr-typo-visible": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "answered",
+      "confidence": 0.95,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 198,
+          "end": 205,
+          "text": "$435.00",
+          "score": 0.95
+        }
+      ]
+    },
+    "case-05-unmapped-missing-box": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "answered",
+      "confidence": 0.94,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 263,
+          "end": 278,
+          "text": "Warehouse Bay 4",
+          "score": 0.94
+        }
+      ]
+    },
+    "case-06-wrong-field-verbatim": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "answered",
+      "confidence": 0.89,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 159,
+          "end": 166,
+          "text": "$420.00",
+          "score": 0.89
+        }
+      ]
+    },
+    "case-07-digest-mismatch": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "status": "answered",
+      "confidence": 0.98,
+      "spans": [
+        {
+          "source_id": "receipt-northstar-0419",
+          "start": 90,
+          "end": 100,
+          "text": "2026-04-19",
+          "score": 0.98
+        }
+      ]
+    },
+    "case-08-correct-abstention": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "insufficient",
+      "confidence": 0.93,
+      "spans": []
+    },
+    "case-09-false-abstention": {
+      "source_id": "receipt-northstar-0419",
+      "text_sha256": "c568a4f137bffa91d669133515d1af406316fdb823370bdfb46aac9a95f4aa5a",
+      "status": "insufficient",
+      "confidence": 0.61,
+      "spans": []
+    }
+  }
+}

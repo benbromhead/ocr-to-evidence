@@ -1,0 +1,17 @@
+{
+  "fixture_id": "ocr-to-evidence-receipt-v1",
+  "schema_version": "1.0",
+  "source_id": "receipt-northstar-0419",
+  "image_path": "fixtures/synthetic_receipt.svg",
+  "note": "Gold human transcript of the synthetic receipt image before OCR transcription mistakes.",
+  "text": "NORTHSTAR LAB SUPPLIES — Receipt / Dispatch Summary\nInvoice: INV-2026-0419\nDate: 2026-04-19\n1x Glass filter kit (borosilicate) .... $420.00\nSubtotal: $420.00\nTax (15.5%): $65.00\nTotal Due: $485.00\nPayment Terms: Net 30 days\nDispatch Note: Dock pickup at Warehouse Bay 4\n",
+  "fields": {
+    "invoice_id": "INV-2026-0419",
+    "line_item": "Glass filter kit",
+    "subtotal": "Subtotal: $420.00",
+    "tax": "$65.00",
+    "total_due": "$485.00",
+    "payment_terms": "Net 30 days",
+    "warehouse_bay": "Warehouse Bay 4"
+  }
+}

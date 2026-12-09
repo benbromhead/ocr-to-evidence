@@ -1,0 +1,70 @@
+{
+  "fixture_id": "ocr-to-evidence-receipt-v1",
+  "schema_version": "1.0",
+  "note": "Model inputs only. Ground-truth labels live separately in fixtures/labels.json.",
+  "cases": [
+    {
+      "case_id": "case-01-exact-invoice-id",
+      "title": "Exact OCR block match (clean invoice ID)",
+      "category": "exact_ocr_mapping",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the invoice number?"
+    },
+    {
+      "case_id": "case-02-approx-ligature",
+      "title": "Approximate mapping via ligature expansion (U+FB01 -> fi)",
+      "category": "approximate_ligature",
+      "source_id": "receipt-northstar-0419",
+      "question": "Which lab item is listed on line 1?"
+    },
+    {
+      "case_id": "case-03-approx-dehyphenation",
+      "title": "Approximate mapping via line-wrap dehyphenation (Sub-\\ntotal -> Subtotal)",
+      "category": "approximate_dehyphenation",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the subtotal line amount?"
+    },
+    {
+      "case_id": "case-04-ocr-typo-visible",
+      "title": "Upstream OCR typo remains visible ($435.00 OCR vs $485.00 gold)",
+      "category": "ocr_upstream_typo",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the total amount due?"
+    },
+    {
+      "case_id": "case-05-unmapped-missing-box",
+      "title": "Unmapped geometry (bbox=null) marked unmapped without inventing a box",
+      "category": "unmapped_missing_bbox",
+      "source_id": "receipt-northstar-0419",
+      "question": "Which warehouse bay is listed in the dispatch note?"
+    },
+    {
+      "case_id": "case-06-wrong-field-verbatim",
+      "title": "Valid verbatim OCR slice from WRONG field (Subtotal cited for Tax)",
+      "category": "valid_slice_wrong_evidence",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the tax amount?"
+    },
+    {
+      "case_id": "case-07-digest-mismatch",
+      "title": "Submitted normalized-text SHA-256 mismatch (rejected before box mapping)",
+      "category": "identity_mismatch",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the receipt date?"
+    },
+    {
+      "case_id": "case-08-correct-abstention",
+      "title": "Unanswerable question (correct abstention)",
+      "category": "correct_abstention",
+      "source_id": "receipt-northstar-0419",
+      "question": "What is the PO approval manager's phone number?"
+    },
+    {
+      "case_id": "case-09-false-abstention",
+      "title": "Answerable question wrongly abstained (recall failure)",
+      "category": "false_abstention",
+      "source_id": "receipt-northstar-0419",
+      "question": "What are the payment terms?"
+    }
+  ]
+}

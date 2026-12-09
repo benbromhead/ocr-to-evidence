@@ -1,0 +1,40 @@
+========================================================================================================
+ocr-to-evidence :: ocr-boundary :: SYNTHETIC FIXTURE REPLAY (live not run)
+========================================================================================================
+NOTE: Offline synthetic fixture replay — live not run. Metrics below demonstrate the OCR->normalized-text->evidence boundary, not live model accuracy.
+Source: receipt-northstar-0419 v1.0.0 | sha256=c568a4f137bffa91... | raw OCR=263 cp (267 B) -> normalized=279 cp (281 B)
+Normalization policy: ligature_expansion + line_wrap_dehyphenation + explicit_page_marker
+
+CASE ID                        ID   SLICE OCR_EV GOLD  BOX_MAP      BOXES VERDICT                     
+--------------------------------------------------------------------------------------------------------
+case-01-exact-invoice-id       YES  YES   YES    YES   exact        1     PASS verified_exact_box     
+case-02-approx-ligature        YES  YES   YES    YES   approximate  1     PASS verified_approximate_box
+case-03-approx-dehyphenation   YES  YES   YES    YES   approximate  1     PASS verified_approximate_box
+case-04-ocr-typo-visible       YES  YES   YES    NO    exact        1     FAIL ocr_upstream_typo      
+case-05-unmapped-missing-box   YES  YES   YES    YES   unmapped     0     PASS verified_unmapped_geometry
+case-06-wrong-field-verbatim   YES  YES   NO     NO    exact        1     FAIL valid_slice_wrong_evidence
+case-07-digest-mismatch        NO   NO    NO     NO    n/a          0     FAIL identity_mismatch      
+case-08-correct-abstention     YES  n/a   n/a    n/a   n/a          0     PASS correct_abstention     
+case-09-false-abstention       YES  n/a   NO     NO    n/a          0     FAIL missed_answer          
+--------------------------------------------------------------------------------------------------------
+Boundary Highlights (Normalized Offsets vs OCR Boxes vs Gold Transcript):
+  - case-01-exact-invoice-id: cp[70:83] bytes[72:85] L3:C10 -> 'INV-2026-0419' | map=exact (boxes=1)
+  - case-02-approx-ligature: cp[104:120] bytes[106:122] L5:C4 -> 'Glass filter kit' | map=approximate (boxes=1, rules=['ligature_expansion'])
+  - case-03-approx-dehyphenation: cp[149:166] bytes[151:168] L6:C1 -> 'Subtotal: $420.00' | map=approximate (boxes=1, rules=['dehyphenation'])
+  - case-04-ocr-typo-visible: cp[198:205] bytes[200:207] L8:C12 -> '$435.00' | map=exact (boxes=1)
+      [OCR TYPO VISIBLE] : Faithful to normalized OCR text ('$435.00'), but scanned receipt gold transcript is '$485.00'!
+  - case-05-unmapped-missing-box: cp[263:278] bytes[265:280] L10:C31 -> 'Warehouse Bay 4' | map=unmapped (boxes=0, rules=['missing_ocr_bbox'])
+      [UNMAPPED]         : OCR block has bbox=null; explicitly marked unmapped (0 boxes invented).
+  - case-06-wrong-field-verbatim: cp[159:166] bytes[161:168] L6:C11 -> '$420.00' | map=exact (boxes=1)
+      [WRONG FIELD]      : Valid verbatim OCR slice ('$420.00') in ['blk-04-subtotal'], expected '$65.00'!
+  - case-07-digest-mismatch: REJECTED (source_digest_mismatch: claimed ffffffffffff... != actual c568a4f137bf...; 0 boxes mapped)
+  - case-08-correct-abstention: Correct abstention (status=insufficient, 0 spans)
+  - case-09-false-abstention: [RECALL FAIL] False abstention; gold answer is 'Net 30 days'
+
+Summary:
+  Overall passed (gold)    : 5/9 (identity valid: 8/9, rejected: 1)
+  Valid normalized slices  : 6/7 (wrong-field valid slices: 1)
+  OCR-text vs Gold recall  : OCR-text 5/8 | Gold transcript 4/8 (upstream OCR typos: 1, false abstentions: 1)
+  OCR box translation      : exact=3, approximate=2, unmapped=1 (0 boxes invented)
+  Unanswerable abstention  : 1/1
+  Live API status          : live not run
