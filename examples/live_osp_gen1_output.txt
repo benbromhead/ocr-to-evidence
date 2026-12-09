@@ -1,7 +1,7 @@
 ========================================================================================================
 ocr-to-evidence :: ocr-boundary :: LIVE RUN (Lanius osp-gen1)
 ========================================================================================================
-NOTE: Live API run against Lanius (osp-gen1) at 2026-12-09T10:27:38Z.
+NOTE: Live API run against Lanius (osp-gen1) at 2026-12-09T20:41:45Z.
 Source: receipt-northstar-0419 v1.0.0 | sha256=c568a4f137bffa91... | raw OCR=263 cp (267 B) -> normalized=279 cp (281 B)
 Normalization policy: ligature_expansion + line_wrap_dehyphenation + explicit_page_marker
 

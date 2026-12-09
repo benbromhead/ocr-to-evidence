@@ -25,8 +25,8 @@ Measured results from `python -m demo ocr-boundary --mode live --max-calls 12` a
 | Receipt highlight boxes | `exact=5`, `approximate=2` (`case-02` ligature + `case-03` line-wrapped `Subtotal: $420.00`), `unmapped=1` (`case-05`, missing `bbox: null`) · **0 boxes invented** |
 | Input tokens | **1,220** total (`152.5` tokens / passed case) |
 | Measured USD cost | **$0.000037** total across 9 calls |
-| Provider compute latency | **28.3 ms** avg (`16.0 ms` median; `13.9–56.6 ms` range; `254.4 ms` total) |
-| End-to-end client latency | **1,012 ms** (`1.01 s`) avg (`1,009 ms` median; `976–1,062 ms` range; `9.10 s` total) |
+| Provider compute latency | **17.8 ms** avg (`11.4 ms` median; `9.6–32.1 ms` range; `160.1 ms` total) |
+| End-to-end client latency | **815 ms** (`0.81 s`) avg (`812 ms` median; `771–884 ms` range; `7.33 s` total) |
 
 ## What It Checks
 
